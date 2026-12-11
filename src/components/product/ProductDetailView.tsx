@@ -587,7 +587,7 @@ export function ProductDetailView({ product, relatedProducts, settings }: Produc
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6">
             {relatedProducts.map((rel, idx) => (
               <ScrollReveal key={rel.id} animation="slide-up" delay={idx * 70}>
                 <ProductCard product={rel} />

@@ -139,7 +139,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
             {allProducts.map((product, idx) => (
               <ScrollReveal key={product.id} animation="slide-up" delay={(idx % 4) * 60}>
                 <ProductCard product={product} />

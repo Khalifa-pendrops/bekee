@@ -325,7 +325,7 @@ function ShopContent() {
           <p className="text-xs text-obsidian-muted font-medium">
             Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'piece' : 'pieces'}
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
             {filteredProducts.map((product, idx) => (
               <ScrollReveal key={product.id} animation="slide-up" delay={(idx % 4) * 60}>
                 <ProductCard product={product} />

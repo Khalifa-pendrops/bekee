@@ -46,26 +46,26 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-stone-line shadow-sm transition-all">
+      <header className="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-stone-line shadow-sm transition-all overflow-x-hidden">
         {/* Main Navbar */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
+          <div className="flex items-center justify-between h-16 sm:h-20 gap-1.5 sm:gap-4 min-w-0">
             
             {/* Left: Mobile Menu & Brand Identity */}
-            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-3 min-w-0 shrink">
               <button
                 onClick={() => setIsMobileMenuOpen(true)}
-                className="lg:hidden p-1.5 sm:p-2 text-obsidian hover:text-oxblood transition-colors -ml-1 sm:-ml-2"
+                className="lg:hidden p-1.5 sm:p-2 text-obsidian hover:text-oxblood transition-colors -ml-1 sm:-ml-2 shrink-0"
                 aria-label="Open mobile menu"
               >
                 <Menu className="w-5 h-5 sm:w-6 sm:h-6 stroke-1.5" />
               </button>
 
-              <Link href="/" className="group flex flex-col">
-                <span className="font-serif text-xl sm:text-3xl font-normal tracking-[0.16em] sm:tracking-[0.22em] text-obsidian group-hover:text-oxblood transition-colors uppercase whitespace-nowrap">
+              <Link href="/" className="group flex flex-col min-w-0">
+                <span className="font-serif text-base min-[340px]:text-xl sm:text-3xl font-normal tracking-[0.1em] min-[340px]:tracking-[0.16em] sm:tracking-[0.22em] text-obsidian group-hover:text-oxblood transition-colors uppercase whitespace-nowrap truncate">
                   ARUBEKEE
                 </span>
-                <span className="text-[8px] sm:text-[10px] tracking-[0.28em] sm:tracking-[0.35em] text-oxblood uppercase font-sans font-semibold -mt-1">
+                <span className="text-[7px] min-[340px]:text-[8px] sm:text-[10px] tracking-[0.22em] min-[340px]:tracking-[0.28em] sm:tracking-[0.35em] text-oxblood uppercase font-sans font-semibold -mt-1">
                   Collection
                 </span>
               </Link>

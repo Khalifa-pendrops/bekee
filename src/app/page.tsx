@@ -190,7 +190,7 @@ export default async function HomePage() {
           </div>
         </ScrollReveal>
 
-        <ScrollRevealStagger staggerDelay={70} className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <ScrollRevealStagger staggerDelay={70} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
           {newArrivals.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -268,7 +268,7 @@ export default async function HomePage() {
             </div>
           </ScrollReveal>
 
-          <ScrollRevealStagger staggerDelay={70} className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <ScrollRevealStagger staggerDelay={70} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {saleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -279,7 +279,7 @@ export default async function HomePage() {
       {/* 6. ABA ATELIER HERITAGE & BOUTIQUE PICKUP */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <ScrollReveal animation="slide-up" duration={800}>
-          <div className="bg-obsidian text-ivory-light p-8 sm:p-12 lg:p-16 border border-obsidian-soft relative overflow-hidden rounded-2xl">
+          <div className="bg-obsidian text-ivory-light p-6 sm:p-12 lg:p-16 border border-obsidian-soft relative overflow-hidden rounded-2xl">
             <div className="max-w-2xl space-y-6 relative z-10">
               <span className="text-xs uppercase tracking-widest font-semibold text-gold">
                 The Aba Curation Story
@@ -293,21 +293,32 @@ export default async function HomePage() {
                 Every garment and accessory in the Arubekee Collection is handpicked in the vibrant fashion hub of Aba, Abia State. Our styling team scours premier makers and cordwainers, selecting only pieces with exceptional fabric weight, clean seams, and flattering silhouettes. No fast-fashion polyester disposability — only durable elegance, vetted and ready to ship.
               </p>
 
-              <div className="pt-4 flex flex-wrap gap-4 items-center">
-                <Link href="/about">
-                  <Button variant="gold" size="md">
-                    <span>Our Boutique &amp; Process</span>
+              <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+                <Link href="/about" className="w-full sm:w-auto">
+                  <Button
+                    variant="gold"
+                    size="lg"
+                    className="w-full sm:w-auto justify-center gap-2 px-5 sm:px-7 text-xs sm:text-sm tracking-wide rounded-xl shadow-md hover:shadow-lg"
+                  >
+                    <span className="whitespace-nowrap">Our Boutique &amp; Process</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
                   </Button>
                 </Link>
 
                 <a
-                  href={`https://wa.me/${mockStoreSettings.whatsappNumber}?text=Hello%20Arubekee!%20I%20would%20like%20to%20learn%20more%20about%20your%20Aba%20store`}
+                  href={`https://wa.me/${mockStoreSettings.whatsappNumber}?text=Hello%20Arubekee!%20I%20would%20like%20to%20learn%20more%20about%20your%20store`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="w-full sm:w-auto"
                 >
-                  <Button variant="outline" size="md" className="border-ivory-muted text-ivory hover:bg-ivory/10 gap-2">
-                    <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                    <span>Chat With Founder on WhatsApp</span>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full sm:w-auto justify-center gap-2 px-5 sm:px-7 border-white/25 bg-white/5 text-ivory hover:bg-white/15 hover:border-white/40 hover:text-white text-xs sm:text-sm tracking-wide rounded-xl"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                    <span className="whitespace-nowrap min-[380px]:hidden">Chat With Founder</span>
+                    <span className="whitespace-nowrap hidden min-[380px]:inline">Chat With Founder on WhatsApp</span>
                   </Button>
                 </a>
               </div>

@@ -232,7 +232,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           </Link>
 
           {/* Top-Left Status Badges */}
-          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
+          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10 max-w-[calc(100%-3.5rem)]">
             {isSoldOut ? (
               <span className="px-2.5 py-1 bg-stone-900/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider rounded-md shadow-sm">
                 Sold Out
@@ -395,8 +395,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           </div>
 
           {/* Pricing Row */}
-          <div className="mt-3 pt-2 border-t border-[#F2ECE4] flex items-center justify-between">
-            <div className="flex items-baseline gap-1.5">
+          <div className="mt-3 pt-2 border-t border-[#F2ECE4] flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-baseline gap-1.5 min-w-0">
               {hasSale ? (
                 <>
                   <span className="font-serif font-bold text-sm sm:text-base text-oxblood">
@@ -427,12 +427,12 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
           {/* Mobile Actions: Add to Bag + 1-Tap WhatsApp Reserve */}
           {!isSoldOut && (
-            <div className="mt-2.5 sm:hidden grid grid-cols-2 gap-1.5">
+            <div className="mt-3 sm:hidden grid grid-cols-1 min-[300px]:grid-cols-2 gap-2">
               <button
                 onClick={handleQuickAddClick}
-                className="py-2.5 min-h-[38px] bg-stone-900 hover:bg-oxblood text-white text-[11px] uppercase tracking-wider font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+                className="py-2.5 px-3 min-h-[40px] bg-stone-900 hover:bg-oxblood text-white text-[11px] uppercase tracking-wider font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-xs whitespace-nowrap"
               >
-                <ShoppingBag className="w-3 h-3" />
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
                 <span>{mobileActionLabel}</span>
               </button>
               <a
@@ -442,9 +442,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 onClick={(e) => e.stopPropagation()}
                 title="Reserve at the store via WhatsApp"
                 aria-label="Reserve at the store via WhatsApp"
-                className="py-2.5 min-h-[38px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] uppercase tracking-wider font-bold rounded-lg flex items-center justify-center gap-1 transition-colors shadow-xs text-center"
+                className="py-2.5 px-3 min-h-[40px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] uppercase tracking-wider font-bold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-xs text-center whitespace-nowrap"
               >
-                <MessageCircle className="w-3 h-3 text-emerald-600 shrink-0" />
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                 <span>Reserve</span>
               </a>
             </div>
