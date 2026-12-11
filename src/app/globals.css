@@ -71,6 +71,27 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .animate-hero-pan {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@keyframes heroRibbonPan {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-hero-pan {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: heroRibbonPan 54s linear infinite;
 }
 
 /* Custom subtle utilities */
