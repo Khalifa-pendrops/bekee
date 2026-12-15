@@ -196,7 +196,8 @@ export function buildCustomerOrderWhatsAppUrl(params: {
     ? params.origin
     : 'https://arubekee.com';
 
-  let message = `Hello ARUBEKEE COLLECTION, I just completed order *${params.orderNumber}*. Please confirm my receipt and dispatch schedule.\n\n`;
+  let message = `*ARUBEKEE COLLECTION • ORDER CONFIRMATION*\n\n`;
+  message += `Hello ARUBEKEE COLLECTION, I just completed order *${params.orderNumber}*. Please confirm my receipt and dispatch schedule.\n\n`;
 
   message += `*ORDER DETAILS:*\n`;
   message += `- Order Ref: *${params.orderNumber}*\n`;
@@ -223,7 +224,37 @@ export function buildCustomerOrderWhatsAppUrl(params: {
     message += `\n*TOTAL PAID:* ${formatKoboToNaira(params.totalKobo)}\n`;
   }
 
-  message += `\n*TRACK ORDER LIVE:*\n${siteUrl}/track-order?ref=${encodeURIComponent(params.orderNumber)}`;
+  message += `\n*TRACK ORDER LIVE:*\n${siteUrl}/track-order?ref=${encodeURIComponent(params.orderNumber)}\n\n—\n*ARUBEKEE COLLECTION*`;
+
+  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+}
+
+/**
+ * Generates a consistently formatted WhatsApp DM link for general concierge,
+ * failed checkout, quote follow-up, logistics, or customer support enquiries.
+ */
+export function buildConciergeWhatsAppUrl(params: {
+  phone?: string;
+  header: string;
+  greeting: string;
+  detailsHeader?: string;
+  details?: string[];
+  closing?: string;
+}): string {
+  const cleanNumber = getCleanPhone(params.phone || '2349164161091') || '2349164161091';
+
+  let message = `*ARUBEKEE COLLECTION • ${params.header}*\n\n${params.greeting}`;
+
+  if (params.details && params.details.length > 0) {
+    message += `\n\n*${params.detailsHeader || 'ENQUIRY DETAILS:'}*\n`;
+    message += params.details.map((line) => `- ${line}`).join('\n');
+  }
+
+  if (params.closing) {
+    message += `\n\n${params.closing}`;
+  }
+
+  message += `\n\n—\n*ARUBEKEE COLLECTION*\nBoutique Showroom • Nationwide Express Delivery`;
 
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }

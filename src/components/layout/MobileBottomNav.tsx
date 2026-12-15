@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { Home, Compass, Heart, ShoppingBag, MessageSquare } from "lucide-react";
+import { buildConciergeWhatsAppUrl } from "@/lib/whatsapp";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -22,7 +23,7 @@ export function MobileBottomNav() {
     { label: "Shop", href: "/shop", icon: Compass, isActive: pathname.startsWith("/shop") || pathname.startsWith("/categories") || pathname.startsWith("/collections") },
     { label: "Wishlist", href: "/wishlist", icon: Heart, isActive: pathname.startsWith("/wishlist"), badge: totalWishlistCount },
     { label: "Bag", action: openCart, icon: ShoppingBag, badge: totalQuantity },
-    { label: "WhatsApp", href: "https://wa.me/2348000000000?text=Hello%20Arubekee%20Collection,%20I%20would%20like%20to%20enquire%20about%20your%20fashion%20items", icon: MessageSquare, isExternal: true },
+    { label: "WhatsApp", href: buildConciergeWhatsAppUrl({ header: "STORE CONCIERGE", greeting: "Hello ARUBEKEE COLLECTION, I would like to enquire about your available fashion pieces." }), icon: MessageSquare, isExternal: true },
   ];
 
   return (

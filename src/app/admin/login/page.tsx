@@ -2,6 +2,7 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   Lock, 
@@ -76,10 +77,17 @@ function LoginForm() {
           <span>Boutique Management Portal</span>
         </div>
 
-        <h1 className="font-serif text-3xl sm:text-4xl font-normal text-obsidian tracking-wide uppercase mt-2">
-          ARUBEKEE
-        </h1>
-        <p className="text-xs text-obsidian-muted font-sans tracking-widest uppercase font-semibold -mt-1">
+        <div className="pt-2 pb-1">
+          <Image
+            src="/logo.png"
+            alt="ARUBEKEE COLLECTION SERVICES"
+            width={220}
+            height={110}
+            priority
+            className="h-16 sm:h-20 w-auto mx-auto object-contain"
+          />
+        </div>
+        <p className="text-xs text-obsidian-muted font-sans tracking-widest uppercase font-semibold">
           Boutique Owner Access
         </p>
       </div>

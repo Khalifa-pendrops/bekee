@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PaystackService } from '@/lib/paystack';
 import { db } from '@/lib/db';
+import { sendInventoryConflictAlertEmail, sendOrderConfirmationEmails } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,6 +49,12 @@ export async function POST(req: NextRequest) {
       );
 
       console.log(`[Paystack Webhook] Settlement status for ${reference}: ${settlement.status}`);
+
+      if (settlement.status === 'PAID' && settlement.order) {
+        await sendOrderConfirmationEmails(settlement.order);
+      } else if (settlement.status === 'QUARANTINED_INVENTORY_CONFLICT' && settlement.order) {
+        await sendInventoryConflictAlertEmail(settlement.order);
+      }
 
       return NextResponse.json({
         received: true,

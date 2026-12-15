@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { slugify, generateSuggestedSku, formatKoboToNaira, parseNairaToKobo } from '@/lib/utils';
 import { CategorySlug } from '@/types';
+import { mockCollections } from '@/data/mockData';
 
 // Sizing options per category
 const CLOTHING_SIZES = ['UK 6', 'UK 8', 'UK 10', 'UK 12', 'UK 14', 'UK 16', 'UK 18', 'UK 20'];
@@ -70,6 +71,10 @@ export default function NewProductGuidedPage() {
   const [priceNaira, setPriceNaira] = useState('45000');
   const [salePriceNaira, setSalePriceNaira] = useState('');
   const [fabricCareInput, setFabricCareInput] = useState('Premium breathable crepe\nHand wash cold or dry clean\nDo not bleach');
+  const [stylingTips, setStylingTips] = useState('');
+  const [collectionSlugs, setCollectionSlugs] = useState<string[]>(['new-arrivals']);
+  const [tagsInput, setTagsInput] = useState('');
+  const [isFeatured, setIsFeatured] = useState(true);
 
   // Step 3: Variants & Stock
   const [selectedColors, setSelectedColors] = useState<string[]>(['Imperial Oxblood']);
@@ -275,6 +280,10 @@ export default function NewProductGuidedPage() {
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean);
+      const customTags = tagsInput
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
 
       const payload = {
         name: name.trim(),
@@ -283,8 +292,9 @@ export default function NewProductGuidedPage() {
         description: description.trim() || `${name} curated and quality-vetted for contemporary elegance.`,
         categorySlug,
         subCategorySlug,
-        collectionSlugs: ['new-arrivals'],
+        collectionSlugs: collectionSlugs.length > 0 ? collectionSlugs : ['new-arrivals'],
         fabricAndCare: fabricCare,
+        stylingTips: stylingTips.trim() || undefined,
         images: images.map((img, idx) => ({
           id: img.id,
           url: img.url,
@@ -300,8 +310,8 @@ export default function NewProductGuidedPage() {
         hasVariants: variantMatrix.length > 1,
         isPublished: !isDraft,
         isArchived: false,
-        isFeatured: true,
-        tags: [categorySlug, subCategorySlug, 'new-arrival', 'nigerian-fashion'],
+        isFeatured,
+        tags: customTags.length > 0 ? customTags : [categorySlug, subCategorySlug, 'new-arrival', 'nigerian-fashion'],
       };
 
       const res = await fetch('/api/admin/products', {
@@ -377,7 +387,7 @@ export default function NewProductGuidedPage() {
             }`}
           >
             <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[10px]">3</span>
-            <span>Stock & Sizes</span>
+            <span>Stock &amp; Colours</span>
           </button>
         </div>
       </div>
@@ -754,7 +764,7 @@ export default function NewProductGuidedPage() {
             {/* Description */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Garment Description & Styling
+                The Silhouette &amp; Design (Main Description)
               </label>
               <textarea
                 rows={3}
@@ -768,15 +778,85 @@ export default function NewProductGuidedPage() {
             {/* Fabric & Care */}
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-                Fabric Details & Care Instructions <span className="text-stone-400 font-normal">(One per line)</span>
+                Fabric, Construction &amp; Seams <span className="text-stone-400 font-normal">(One bullet per line)</span>
               </label>
               <textarea
                 rows={3}
-                placeholder="Premium crepe silk&#10;Dry clean recommended&#10;Iron on reverse"
+                placeholder="100% Hand-woven calf leather straps&#10;Moulded leather arch footbed&#10;Flexible anti-slip sole"
                 value={fabricCareInput}
                 onChange={(e) => setFabricCareInput(e.target.value)}
                 className="w-full px-3.5 py-2 text-xs font-mono bg-sand-50 border border-stone-300 rounded focus:outline-none focus:border-stone-900 text-stone-900"
               />
+            </div>
+
+            {/* Stylist's Note & Search Tags */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                  Stylist&apos;s Note &amp; Fit Advice <span className="text-stone-400 font-normal">(Optional)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. Pair with our sculptural gold cuffs or silk kaftans..."
+                  value={stylingTips}
+                  onChange={(e) => setStylingTips(e.target.value)}
+                  className="w-full px-3.5 py-2 text-xs bg-sand-50 border border-stone-300 rounded focus:outline-none focus:border-stone-900 text-stone-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                  Search Tags <span className="text-stone-400 font-normal">(Comma-separated)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="e.g. crepe, boubou, executive, occasion"
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                  className="w-full px-3.5 py-2 text-xs font-mono bg-sand-50 border border-stone-300 rounded focus:outline-none focus:border-stone-900 text-stone-900"
+                />
+              </div>
+            </div>
+
+            {/* Collections & Featured */}
+            <div className="p-4 bg-sand-50 rounded-lg border border-stone-200 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700">
+                  Collections &amp; Visibility
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-800">
+                  <input
+                    type="checkbox"
+                    checked={isFeatured}
+                    onChange={(e) => setIsFeatured(e.target.checked)}
+                    className="w-4 h-4 accent-oxblood-700 rounded"
+                  />
+                  <span>Featured Piece</span>
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {mockCollections.map((col) => {
+                  const isSelected = collectionSlugs.includes(col.slug);
+                  return (
+                    <button
+                      key={col.slug}
+                      type="button"
+                      onClick={() =>
+                        setCollectionSlugs((prev) =>
+                          isSelected ? prev.filter((s) => s !== col.slug) : [...prev, col.slug]
+                        )
+                      }
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                        isSelected
+                          ? 'bg-oxblood-700 text-white border-oxblood-700 shadow-xs'
+                          : 'bg-white text-stone-700 border-stone-300 hover:border-stone-500'
+                      }`}
+                    >
+                      {col.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
           </div>
@@ -796,7 +876,7 @@ export default function NewProductGuidedPage() {
               onClick={() => setCurrentStep(3)}
               className="px-6 py-2.5 bg-stone-900 text-white text-xs font-semibold uppercase tracking-wider rounded hover:bg-oxblood-700 transition-colors flex items-center gap-2"
             >
-              <span>Continue to Step 3: Stock & Sizes</span>
+              <span>Continue to Step 3: Stock &amp; Colours</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -804,14 +884,14 @@ export default function NewProductGuidedPage() {
       )}
 
       {/* ======================================================== */}
-      {/* STEP 3: SIZES, COLOURS, STOCK MATRIX & PUBLISH */}
+      {/* STEP 3: COLOURS, STOCK MATRIX & PUBLISH */}
       {/* ======================================================== */}
       {currentStep === 3 && (
         <div className="bg-white rounded-xl border border-stone-200 shadow-sm p-6 md:p-8 space-y-6">
           <div>
             <span className="text-[11px] font-bold uppercase tracking-wider text-oxblood-700">Step 3 of 3</span>
             <h2 className="font-serif text-xl font-bold text-stone-900 mt-0.5">
-              Available Sizes, Colours & Stock Units
+              Available Colours &amp; Stock Units
             </h2>
             <p className="text-xs text-stone-500 mt-1">
               Select available options. We automatically generate unique SKUs and track stock for each combination.

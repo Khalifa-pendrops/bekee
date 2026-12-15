@@ -4,15 +4,21 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Sparkles, MessageCircle, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { buildConciergeWhatsAppUrl } from '@/lib/whatsapp';
 
 function QuoteSuccessContent() {
   const searchParams = useSearchParams();
   const quoteId = searchParams.get('quoteId') || 'REQ-QUOTE';
 
-  const whatsappMessage = encodeURIComponent(
-    `Hello ARUBEKEE COLLECTION, I just submitted a delivery quote request (${quoteId}). I'd like to confirm the shipping cost for my area.`
-  );
-  const whatsappUrl = `https://wa.me/2349164161091?text=${whatsappMessage}`;
+  const whatsappUrl = buildConciergeWhatsAppUrl({
+    header: 'DELIVERY QUOTE FOLLOW-UP',
+    greeting: `Hello ARUBEKEE COLLECTION, I just submitted a custom delivery quote request. I'd like to confirm the shipping rate for my area.`,
+    detailsHeader: 'QUOTE DETAILS:',
+    details: [
+      `Quote Ref: *${quoteId}*`,
+      'Request: Shipping rate & direct payment link confirmation',
+    ],
+  });
 
   return (
     <div className="bg-sand-50 min-h-screen py-16 md:py-24">

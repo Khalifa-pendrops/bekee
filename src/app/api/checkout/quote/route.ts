@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { normalizeNigerianPhone } from '@/lib/utils';
+import { sendDeliveryQuoteEmails } from '@/lib/email';
 
 const quoteRequestSchema = z.object({
   customerName: z.string().min(2, 'Name is required'),
@@ -51,6 +52,8 @@ export async function POST(req: NextRequest) {
       subtotalKobo: data.subtotalKobo,
       ownerNotes: data.ownerNotes,
     });
+
+    await sendDeliveryQuoteEmails(createdQuote);
 
     return NextResponse.json({
       success: true,

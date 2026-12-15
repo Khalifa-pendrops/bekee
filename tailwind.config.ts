@@ -105,6 +105,8 @@ const config: Config = {
         "fade-in": "fadeIn 0.25s ease-in-out forwards",
         "slide-up": "slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards",
         "slide-down": "slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-left": "slideLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "slide-right": "slideRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards",
         "float": "float 4s ease-in-out infinite",
         "pulse-soft": "pulseSoft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "shimmer": "shimmer 2.5s infinite linear",
@@ -121,6 +123,14 @@ const config: Config = {
         slideDown: {
           "0%": { transform: "translateY(-100%)" },
           "100%": { transform: "translateY(0)" },
+        },
+        slideLeft: {
+          "0%": { transform: "translateX(100%)" },
+          "100%": { transform: "translateX(0)" },
+        },
+        slideRight: {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(0)" },
         },
         float: {
           "0%, 100%": { transform: "translateY(0px)" },

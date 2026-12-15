@@ -7,6 +7,7 @@ import { HeroSlider } from "@/components/home/HeroSlider";
 import { Button } from "@/components/ui/Button";
 import { ScrollReveal, ScrollRevealStagger } from "@/components/ui/ScrollReveal";
 import { ArrowRight, Sparkles, MessageCircle } from "lucide-react";
+import { buildConciergeWhatsAppUrl } from "@/lib/whatsapp";
 
 export const revalidate = 60;
 
@@ -227,7 +228,13 @@ export default async function HomePage() {
                 </Link>
 
                 <a
-                  href={`https://wa.me/${mockStoreSettings.whatsappNumber}?text=Hello%20Arubekee!%20I%20would%20like%20to%20learn%20more%20about%20your%20store`}
+                  href={buildConciergeWhatsAppUrl({
+                    phone: mockStoreSettings.whatsappNumber,
+                    header: "FOUNDER CONCIERGE",
+                    greeting: "Hello ARUBEKEE COLLECTION, I would like to learn more about your boutique and curated pieces.",
+                    detailsHeader: "ENQUIRY:",
+                    details: ["Topic: Store Consultation & Styling Guidance"],
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto"

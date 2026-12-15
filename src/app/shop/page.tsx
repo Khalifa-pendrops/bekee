@@ -264,12 +264,14 @@ function ShopContent() {
           )}
 
           {currentSize && (
+            /* Size filter pill deactivated
             <span className="inline-flex items-center gap-1.5 bg-ivory-muted border border-stone-line px-2.5 py-1 text-xs text-obsidian">
               <span>Size: <strong>{currentSize}</strong></span>
               <button onClick={() => updateQueryParam('size', null)} aria-label="Remove size filter">
                 <X className="w-3 h-3 text-obsidian-subtle hover:text-status-danger" />
               </button>
             </span>
+            */ null
           )}
 
           {currentColor && (
@@ -314,7 +316,7 @@ function ShopContent() {
         <div className="py-20 text-center border border-stone-line bg-ivory-warm p-8 space-y-4">
           <p className="font-serif text-2xl text-obsidian">No fashion pieces matched your criteria</p>
           <p className="text-xs text-obsidian-muted max-w-md mx-auto">
-            Try adjusting your active size, price, or category selections, or reset all filters to view our full Aba catalog.
+            Try adjusting your active colour, price, or category selections, or reset all filters to view our full catalog.
           </p>
           <Button variant="primary" size="md" onClick={clearAllFilters} className="mt-2">
             Reset Filters
@@ -340,7 +342,7 @@ function ShopContent() {
         isOpen={isFilterDrawerOpen}
         onClose={() => setIsFilterDrawerOpen(false)}
         title="Refine Collection"
-        description="Filter by sizes, colors, and budget"
+        description="Filter by availability, colours, and budget"
         position="right"
       >
         <div className="space-y-6">
@@ -359,7 +361,7 @@ function ShopContent() {
             </label>
           </div>
 
-          {/* Size Filter */}
+          {/* Size Filter deactivated per no-size standard
           <div className="pb-4 border-b border-stone-line space-y-2">
             <div className="flex justify-between items-center">
               <span className="text-xs uppercase tracking-wider font-semibold text-obsidian-soft">
@@ -394,6 +396,7 @@ function ShopContent() {
               })}
             </div>
           </div>
+          */}
 
           {/* Color Filter */}
           <div className="pb-4 border-b border-stone-line space-y-2">

@@ -4,16 +4,23 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { AlertCircle, RotateCcw, MessageCircle, ArrowLeft } from 'lucide-react';
+import { buildConciergeWhatsAppUrl } from '@/lib/whatsapp';
 
 function FailedContent() {
   const searchParams = useSearchParams();
   const reason = searchParams.get('reason') || 'Transaction was cancelled or declined by your banking institution.';
 
-  const storePhone = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '2349164161091').replace(/[^0-9]/g, '');
-  const whatsappMessage = encodeURIComponent(
-    `Hello ARUBEKEE COLLECTION, I tried paying on your website but encountered an error: "${reason}". Can I pay via direct bank transfer?`
-  );
-  const whatsappUrl = `https://wa.me/${storePhone}?text=${whatsappMessage}`;
+  const storePhone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '2349164161091';
+  const whatsappUrl = buildConciergeWhatsAppUrl({
+    phone: storePhone,
+    header: 'PAYMENT ASSISTANCE',
+    greeting: 'Hello ARUBEKEE COLLECTION, I tried completing payment on your website but encountered an issue. Can I complete this order via direct bank transfer?',
+    detailsHeader: 'FAILED CHECKOUT DETAILS:',
+    details: [
+      `Issue: ${reason}`,
+      'Request: Direct boutique bank transfer instructions',
+    ],
+  });
 
   return (
     <div className="bg-sand-50 min-h-screen py-16 md:py-24">

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Order } from "@/types";
 import { formatKoboToNaira } from "@/lib/utils";
+import { buildConciergeWhatsAppUrl } from "@/lib/whatsapp";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -674,9 +675,19 @@ function TrackOrderContent() {
                   </button>
 
                   <a
-                    href={`https://wa.me/${boutiqueWhatsApp}?text=${encodeURIComponent(
-                      `Hello ARUBEKEE COLLECTION, I have transferred payment for invoice *${order.orderNumber}* (${formatKoboToNaira(order.totalKobo)}).\n\n- Order Ref: ${order.orderNumber}\n- Customer: ${order.customerName || 'Customer'}\n- Amount: ${formatKoboToNaira(order.totalKobo)}\n- Tracking: https://arubekee.com/track-order?ref=${encodeURIComponent(order.orderNumber)}\n\nHere is my payment receipt / proof of transfer:`
-                    )}`}
+                    href={buildConciergeWhatsAppUrl({
+                      phone: boutiqueWhatsApp,
+                      header: 'TRANSFER RECEIPT & PROOF',
+                      greeting: `Hello ARUBEKEE COLLECTION, I have completed a bank transfer for invoice *${order.orderNumber}*. Please find my payment details below:`,
+                      detailsHeader: 'PAYMENT DETAILS:',
+                      details: [
+                        `Order Ref: *${order.orderNumber}*`,
+                        `Customer: ${order.customerName || 'Customer'}`,
+                        `Amount Transferred: ${formatKoboToNaira(order.totalKobo)}`,
+                        `Track Order: https://arubekee.com/track-order?ref=${encodeURIComponent(order.orderNumber)}`,
+                      ],
+                      closing: 'Here is my payment receipt / proof of transfer:',
+                    })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-colors"

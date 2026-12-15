@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { sendOrderStatusUpdateEmail } from '@/lib/email';
 
 export async function GET(
   req: NextRequest,
@@ -77,6 +78,10 @@ export async function PATCH(
 
     order.updatedAt = new Date().toISOString();
     await db.saveOrder(order);
+
+    if (action === 'dispatch' || action === 'deliver' || action === 'cancel') {
+      await sendOrderStatusUpdateEmail(order, action, cancelReason);
+    }
 
     return NextResponse.json({ success: true, order });
   } catch (err: any) {

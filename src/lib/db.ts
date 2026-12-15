@@ -527,7 +527,8 @@ export const db = {
   },
 
   async getAllProductsForAdmin(): Promise<Product[]> {
-    return this.getProducts({ includeUnpublished: true });
+    const list = await this.getProducts({ includeUnpublished: true });
+    return list.filter((p) => !p.isArchived);
   },
 
   async createProduct(newProduct: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Promise<Product> {
@@ -755,7 +756,7 @@ export const db = {
         const { data: existingProd, error: fetchErr } = await query.maybeSingle();
 
         if (existingProd?.id) {
-          await client.from('products').update({
+          const updatePayload: Record<string, any> = {
             name: targetProduct.name,
             tagline: targetProduct.tagline,
             description: targetProduct.description,
@@ -765,7 +766,27 @@ export const db = {
             is_archived: targetProduct.isArchived,
             tags: targetProduct.tags,
             updated_at: new Date().toISOString(),
-          }).eq('id', existingProd.id);
+          };
+
+          if (targetProduct.categorySlug) {
+            const { data: catRow } = await client
+              .from('categories')
+              .select('id')
+              .eq('slug', targetProduct.categorySlug)
+              .maybeSingle();
+            if (catRow?.id) updatePayload.category_id = catRow.id;
+          }
+
+          if (targetProduct.subCategorySlug) {
+            const { data: subRow } = await client
+              .from('subcategories')
+              .select('id')
+              .eq('slug', targetProduct.subCategorySlug)
+              .maybeSingle();
+            if (subRow?.id) updatePayload.subcategory_id = subRow.id;
+          }
+
+          await client.from('products').update(updatePayload).eq('id', existingProd.id);
 
           if (updates.variants) {
             await client.from('product_variants').delete().eq('product_id', existingProd.id);

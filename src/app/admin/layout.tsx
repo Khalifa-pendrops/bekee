@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   Home, 
@@ -127,8 +128,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               title="ARUBEKEE Boutique Workspace"
             >
               {/* Circular Atelier Seal Avatar */}
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-oxblood-600 via-oxblood-700 to-oxblood-900 text-white flex items-center justify-center font-serif font-bold text-base shadow-lg shadow-black/40 border border-white/35 shrink-0 group-hover:scale-105 transition-transform">
-                A
+              <div className="w-10 h-10 rounded-full bg-ivory-warm flex items-center justify-center p-1.5 shadow-lg shadow-black/40 border border-gold/60 shrink-0 group-hover:scale-105 transition-transform">
+                <Image
+                  src="/logo-mark.png"
+                  alt="ARUBEKEE"
+                  width={28}
+                  height={28}
+                  className="w-full h-full object-contain"
+                />
               </div>
 
               {!isCollapsed && (
@@ -371,8 +378,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* MOBILE TOP BAR (Matching Frosted Glass Header) */}
       <header className="md:hidden bg-stone-900/50 backdrop-blur-2xl text-white px-4 py-3 border-b border-white/15 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-oxblood-600 to-oxblood-900 text-white flex items-center justify-center font-serif font-bold text-sm border border-white/30">
-            A
+          <div className="w-8 h-8 rounded-full bg-ivory-warm flex items-center justify-center p-1.5 border border-gold/60 shrink-0">
+            <Image
+              src="/logo-mark.png"
+              alt="ARUBEKEE"
+              width={20}
+              height={20}
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
             <Link href="/admin" className="font-serif text-sm tracking-widest uppercase font-bold text-white block drop-shadow-sm">

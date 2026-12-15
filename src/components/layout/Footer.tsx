@@ -1,6 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Phone, Clock, MessageSquare, ShieldCheck, Truck, RefreshCw } from "lucide-react";
+import { buildConciergeWhatsAppUrl } from "@/lib/whatsapp";
 
 export function Footer() {
   return (
@@ -49,14 +51,15 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 py-12">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="space-y-1">
-              <h3 className="font-serif text-2xl tracking-[0.2em] text-obsidian uppercase">
-                ARUBEKEE
-              </h3>
-              <p className="text-[10px] tracking-[0.3em] uppercase text-oxblood font-semibold">
-                Collection
-              </p>
-            </div>
+            <Link href="/" className="inline-block">
+              <Image
+                src="/logo.png"
+                alt="ARUBEKEE COLLECTION SERVICES"
+                width={200}
+                height={100}
+                className="h-14 sm:h-16 w-auto object-contain"
+              />
+            </Link>
             <p className="text-xs text-obsidian-muted leading-relaxed max-w-sm">
               Contemporary ready-to-wear women’s fashion, shoes, structured bags, and statement accessories, carefully handpicked and quality-inspected in the commercial fashion hub of Aba, Abia State.
             </p>
@@ -73,7 +76,10 @@ export function Footer() {
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-oxblood shrink-0" />
                 <a
-                  href="https://wa.me/2349164161091"
+                  href={buildConciergeWhatsAppUrl({
+                    header: "STORE CONCIERGE",
+                    greeting: "Hello ARUBEKEE COLLECTION, I would like to enquire about your pieces and availability.",
+                  })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-oxblood underline"

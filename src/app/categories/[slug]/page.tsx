@@ -73,6 +73,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             {category.description}
           </p>
 
+          {/* Sizing standard & chart deactivated per no-size preference
           <div className="pt-2 flex items-center gap-4 text-xs text-obsidian-soft">
             <span>Sizing Standard: <strong className="uppercase font-semibold text-oxblood">{category.sizeSystem.replace('_', ' ')}</strong></span>
             <span>•</span>
@@ -80,6 +81,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
               View Sizing Chart
             </Link>
           </div>
+          */}
         </div>
       </div>
 

@@ -14,6 +14,7 @@ import {
   MessageCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { buildConciergeWhatsAppUrl } from "@/lib/whatsapp";
 
 export const metadata = {
   title: "Delivery & Pickup Information | ARUBEKEE COLLECTION",
@@ -274,7 +275,14 @@ export default function DeliveryPage() {
           </p>
         </div>
         <a 
-          href="https://api.whatsapp.com/send?phone=2349134008010&text=Hello%20ARUBEKEE%2C%20I%20have%20a%20question%20regarding%20delivery%20logistics."
+          href={buildConciergeWhatsAppUrl({
+            header: 'DELIVERY LOGISTICS ENQUIRY',
+            greeting: 'Hello ARUBEKEE COLLECTION, I have a question regarding courier delivery logistics and waybill dispatch.',
+            detailsHeader: 'ENQUIRY:',
+            details: [
+              'Topic: Courier Dispatch / Waybill Route Enquiry',
+            ],
+          })}
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-oxblood hover:bg-oxblood-hover text-white text-xs font-semibold rounded shadow-xs transition-colors"

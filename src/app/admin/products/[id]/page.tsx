@@ -25,7 +25,8 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { formatKoboToNaira, parseNairaToKobo } from '@/lib/utils';
-import { Product, ProductVariant } from '@/types';
+import { Product, ProductVariant, CategorySlug } from '@/types';
+import { mockCollections } from '@/data/mockData';
 import { ConfirmDialog, DialogVariant } from '@/components/ui/ConfirmDialog';
 
 // Fallback color hex mapping for popular fashion shades
@@ -91,9 +92,16 @@ export default function EditProductPage() {
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
+  const [categorySlug, setCategorySlug] = useState<CategorySlug>('clothing');
+  const [subCategorySlug, setSubCategorySlug] = useState('dresses');
+  const [collectionSlugs, setCollectionSlugs] = useState<string[]>(['new-arrivals']);
+  const [fabricAndCare, setFabricAndCare] = useState<string[]>([]);
+  const [stylingTips, setStylingTips] = useState('');
+  const [tagsInput, setTagsInput] = useState('');
   const [priceNaira, setPriceNaira] = useState('');
   const [salePriceNaira, setSalePriceNaira] = useState('');
   const [isPublished, setIsPublished] = useState(true);
+  const [isFeatured, setIsFeatured] = useState(false);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
 
   // Photos
@@ -120,6 +128,8 @@ export default function EditProductPage() {
   // Custom Bespoke Dialog States (Replacing native alert & confirm)
   const [colorPendingDeletion, setColorPendingDeletion] = useState<string | null>(null);
   const [variantPendingDeletion, setVariantPendingDeletion] = useState<{ id: string; label: string } | null>(null);
+  const [isProductDeleteOpen, setIsProductDeleteOpen] = useState(false);
+  const [isDeletingProduct, setIsDeletingProduct] = useState(false);
   const [alertDialog, setAlertDialog] = useState<{
     isOpen: boolean;
     title: string;
@@ -137,16 +147,24 @@ export default function EditProductPage() {
   };
 
   useEffect(() => {
-    fetch('/api/products')
+    fetch('/api/admin/products')
       .then((r) => r.json())
       .then((data: Product[]) => {
+        if (!Array.isArray(data)) return;
         const found = data.find((p) => p.id === productId || p.slug === productId);
         if (found) {
           setProduct(found);
           setName(found.name);
           setTagline(found.tagline || '');
           setDescription(found.description);
+          setCategorySlug(found.categorySlug || 'clothing');
+          setSubCategorySlug(found.subCategorySlug || 'dresses');
+          setCollectionSlugs(Array.isArray(found.collectionSlugs) ? found.collectionSlugs : ['new-arrivals']);
+          setFabricAndCare(Array.isArray(found.fabricAndCare) ? found.fabricAndCare : []);
+          setStylingTips(found.stylingTips || '');
+          setTagsInput(Array.isArray(found.tags) ? found.tags.join(', ') : '');
           setIsPublished(found.isPublished);
+          setIsFeatured(Boolean(found.isFeatured));
           setVariants(found.variants);
           setImages(found.images || []);
 
@@ -387,6 +405,9 @@ export default function EditProductPage() {
       salePriceKobo: saleKobo,
     }));
 
+    const cleanFabricAndCare = fabricAndCare.map((line) => line.trim()).filter(Boolean);
+    const cleanTags = tagsInput.split(',').map((t) => t.trim()).filter(Boolean);
+
     try {
       const res = await fetch(`/api/admin/products`, {
         method: 'POST',
@@ -396,7 +417,14 @@ export default function EditProductPage() {
           name,
           tagline,
           description,
+          categorySlug,
+          subCategorySlug: subCategorySlug.trim() || 'dresses',
+          collectionSlugs,
+          fabricAndCare: cleanFabricAndCare,
+          stylingTips: stylingTips.trim() || undefined,
+          tags: cleanTags,
           isPublished,
+          isFeatured,
           images,
           variants: updatedVariants,
         }),
@@ -461,14 +489,26 @@ export default function EditProductPage() {
           </div>
         </div>
 
-        <Link
-          href={`/products/${product.slug}`}
-          target="_blank"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 text-xs font-semibold rounded-lg transition-colors"
-        >
-          <span>View on Store</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/products/${product.slug}`}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-stone-200 border border-white/15 text-xs font-semibold rounded-lg transition-colors"
+          >
+            <span>View on Store</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsProductDeleteOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-red-500/15 hover:bg-red-500/25 text-red-200 border border-red-400/30 text-xs font-semibold rounded-lg transition-colors"
+            title="Remove product from storefront"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Remove</span>
+          </button>
+        </div>
       </div>
 
       {feedback && (
@@ -515,7 +555,7 @@ export default function EditProductPage() {
 
           <div>
             <label className="block font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
-              Description:
+              The Silhouette &amp; Design (Main Description):
             </label>
             <textarea
               rows={3}
@@ -523,6 +563,153 @@ export default function EditProductPage() {
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3.5 py-2 bg-sand-50 border border-stone-300 rounded text-stone-900"
             />
+          </div>
+
+          {/* Category, Subcategory & Collections */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Department / Category:
+              </label>
+              <select
+                value={categorySlug}
+                onChange={(e) => setCategorySlug(e.target.value as CategorySlug)}
+                className="w-full px-3.5 py-2.5 bg-sand-50 border border-stone-300 rounded font-medium text-stone-900"
+              >
+                <option value="clothing">Clothing</option>
+                <option value="shoes">Shoes</option>
+                <option value="bags">Bags</option>
+                <option value="accessories">Accessories</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Subcategory Slug:
+              </label>
+              <input
+                type="text"
+                value={subCategorySlug}
+                onChange={(e) => setSubCategorySlug(e.target.value)}
+                placeholder="e.g. dresses, heels, handbags"
+                className="w-full px-3.5 py-2.5 bg-sand-50 border border-stone-300 rounded text-stone-900 font-mono"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold uppercase tracking-wider text-stone-700 mb-2">
+              Collections (Where This Piece Appears):
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {mockCollections.map((col) => {
+                const isSelected = collectionSlugs.includes(col.slug);
+                return (
+                  <button
+                    key={col.slug}
+                    type="button"
+                    onClick={() =>
+                      setCollectionSlugs((prev) =>
+                        isSelected ? prev.filter((s) => s !== col.slug) : [...prev, col.slug]
+                      )
+                    }
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                      isSelected
+                        ? 'bg-oxblood-700 text-white border-oxblood-700 shadow-xs'
+                        : 'bg-sand-50 text-stone-700 border-stone-300 hover:border-stone-500'
+                    }`}
+                  >
+                    {col.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Fabric, Construction & Seams (Interactive Bullet List matching PDP) */}
+          <div className="p-4 bg-sand-50 rounded-lg border border-sand-300 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <label className="block font-semibold uppercase tracking-wider text-stone-700">
+                  Fabric, Construction &amp; Seams (Bullet Points):
+                </label>
+                <span className="text-[11px] text-stone-500">
+                  Displayed directly under &ldquo;FABRIC, CONSTRUCTION &amp; SEAMS&rdquo; on the product page.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFabricAndCare((prev) => [...prev, ''])}
+                className="px-3 py-1.5 bg-stone-900 hover:bg-oxblood-700 text-white rounded text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 shrink-0 transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Point</span>
+              </button>
+            </div>
+
+            {fabricAndCare.length === 0 ? (
+              <p className="text-[11px] text-stone-500 italic">
+                No fabric/construction points yet. Click &ldquo;Add Point&rdquo; to add one.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {fabricAndCare.map((point, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="text-stone-400 font-bold">•</span>
+                    <input
+                      type="text"
+                      value={point}
+                      onChange={(e) =>
+                        setFabricAndCare((prev) =>
+                          prev.map((p, i) => (i === idx ? e.target.value : p))
+                        )
+                      }
+                      placeholder="e.g. 100% Hand-woven calf leather straps"
+                      className="flex-1 px-3 py-2 bg-white border border-stone-300 rounded text-xs text-stone-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFabricAndCare((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="p-1.5 text-stone-400 hover:text-red-600 rounded transition-colors"
+                      title="Remove point"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Stylist's Note & Search Tags */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Stylist&apos;s Note &amp; Fit Advice (Optional):
+              </label>
+              <textarea
+                rows={2}
+                value={stylingTips}
+                onChange={(e) => setStylingTips(e.target.value)}
+                placeholder="e.g. Pair with nude pointed-toe mules and gold drop earrings..."
+                className="w-full px-3.5 py-2 bg-sand-50 border border-stone-300 rounded text-stone-900"
+              />
+            </div>
+
+            <div>
+              <label className="block font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                Search Tags (Comma-separated):
+              </label>
+              <textarea
+                rows={2}
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+                placeholder="e.g. silk, resort, palm, palazzo, wedding"
+                className="w-full px-3.5 py-2 bg-sand-50 border border-stone-300 rounded text-stone-900 font-mono"
+              />
+            </div>
           </div>
 
           {/* Pricing */}
@@ -553,7 +740,7 @@ export default function EditProductPage() {
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-between">
+          <div className="pt-2 flex flex-wrap items-center gap-6">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -562,6 +749,16 @@ export default function EditProductPage() {
                 className="w-4 h-4 accent-oxblood-700 rounded"
               />
               <span className="font-semibold text-stone-800">Publish item on storefront</span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isFeatured}
+                onChange={(e) => setIsFeatured(e.target.checked)}
+                className="w-4 h-4 accent-oxblood-700 rounded"
+              />
+              <span className="font-semibold text-stone-800">Featured Piece</span>
             </label>
           </div>
         </div>
@@ -1095,7 +1292,39 @@ export default function EditProductPage() {
         variant="danger"
       />
 
-      {/* 3. General Alert & Validation Dialog */}
+      {/* 3. Remove Product Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={isProductDeleteOpen}
+        onClose={() => !isDeletingProduct && setIsProductDeleteOpen(false)}
+        onConfirm={async () => {
+          if (!product) return;
+          setIsDeletingProduct(true);
+          try {
+            const res = await fetch(`/api/admin/products?id=${encodeURIComponent(product.id)}`, {
+              method: 'DELETE',
+            });
+            if (res.ok) {
+              router.push('/admin/products');
+            } else {
+              const data = await res.json().catch(() => ({}));
+              showAlert('Delete Failed', data.error || 'Could not remove product.');
+              setIsProductDeleteOpen(false);
+            }
+          } catch {
+            showAlert('Delete Failed', 'Network error while removing product.');
+            setIsProductDeleteOpen(false);
+          } finally {
+            setIsDeletingProduct(false);
+          }
+        }}
+        title={`Remove "${product.name}"?`}
+        description="Are you sure you want to remove this piece from your storefront and product catalogue?"
+        confirmLabel={isDeletingProduct ? 'Removing...' : 'Yes, Remove Product'}
+        cancelLabel="Keep Product"
+        variant="danger"
+      />
+
+      {/* 4. General Alert & Validation Dialog */}
       <ConfirmDialog
         isOpen={alertDialog.isOpen}
         onClose={() => setAlertDialog((prev) => ({ ...prev, isOpen: false }))}

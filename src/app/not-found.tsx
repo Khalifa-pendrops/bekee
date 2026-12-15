@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Compass, Home, MessageCircle, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { buildConciergeWhatsAppUrl } from '@/lib/whatsapp';
 
 export default function NotFound() {
   return (
@@ -39,7 +40,14 @@ export default function NotFound() {
           <p className="text-[11px] text-obsidian-subtle">
             Need urgent assistance finding a specific Aba outfit?{' '}
             <a
-              href="https://wa.me/2349164161091?text=Hello%20Arubekee%20Collection,%20I%20am%20looking%20for%20an%20item"
+              href={buildConciergeWhatsAppUrl({
+                header: 'CONCIERGE ASSISTANCE',
+                greeting: 'Hello ARUBEKEE COLLECTION, I am looking for a specific piece on your website and would appreciate assistance.',
+                detailsHeader: 'ENQUIRY:',
+                details: [
+                  'Topic: Help Finding an Item',
+                ],
+              })}
               target="_blank"
               rel="noopener noreferrer"
               className="text-oxblood font-semibold underline hover:text-obsidian"

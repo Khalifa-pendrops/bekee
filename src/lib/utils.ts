@@ -99,7 +99,7 @@ export function buildWhatsAppProductUrl(
 ): string {
   const cleanNumber = waNumber.replace(/[^0-9]/g, '');
   
-  let message = `Hello ARUBEKEE COLLECTION!\n\nI would like to enquire about / order:\n- Item: *${productName}*\n- Option: ${variantSummary}`;
+  let message = `*ARUBEKEE COLLECTION • PRODUCT ENQUIRY*\n\nHello ARUBEKEE COLLECTION, I would like to enquire about or order this piece:\n\n*ITEM DETAILS:*\n- Item: *${productName}*\n- Colour / Option: ${variantSummary}`;
   
   if (priceFormatted) {
     message += `\n- Price: ${priceFormatted}`;
@@ -109,10 +109,10 @@ export function buildWhatsAppProductUrl(
     const fullImg = imageUrl.startsWith('http')
       ? imageUrl
       : `https://arubekee.com${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
-    message += `\n- Item Photo: ${fullImg}`;
+    message += `\n- Photo: ${fullImg}`;
   }
   
-  message += `\n- Product Link: ${productUrl}\n\nPlease confirm availability and dispatch schedule. Thank you!`;
+  message += `\n- Store Link: ${productUrl}\n\nPlease confirm availability and dispatch schedule. Thank you!\n\n—\n*ARUBEKEE COLLECTION*`;
   
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }
@@ -138,8 +138,8 @@ export function buildWhatsAppReserveInAbaUrl(
     ? window.location.origin
     : 'https://arubekee.com';
 
-  let message = `Hello Arubekee, I am interested in acquiring the *${productName}*${colorPart}. Is in-store reservation available today?\n\n`;
-  message += `*PRODUCT DETAILS:*\n`;
+  let message = `*ARUBEKEE COLLECTION • IN-STORE RESERVATION*\n\nHello Arubekee, I am interested in acquiring the *${productName}*${colorPart}. Is in-store reservation available today?\n\n`;
+  message += `*RESERVATION DETAILS:*\n`;
   message += `- Item: *${productName}*\n`;
   if (colorName) {
     message += `- Colour: ${colorName}\n`;
@@ -156,6 +156,8 @@ export function buildWhatsAppReserveInAbaUrl(
       : `${siteUrl}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
     message += `- Photo: ${fullImg}\n`;
   }
+
+  message += `\nKindly let me know when I can stop by to collect or complete payment.\n\n—\n*ARUBEKEE COLLECTION*`;
 
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
 }

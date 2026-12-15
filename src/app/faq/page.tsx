@@ -7,13 +7,13 @@ import {
   CreditCard, 
   Store, 
   RotateCcw, 
-  Ruler, 
   MessageCircle 
 } from 'lucide-react';
+import { buildConciergeWhatsAppUrl } from '@/lib/whatsapp';
 
 export const metadata = {
   title: 'Frequently Asked Questions (FAQ) | ARUBEKEE COLLECTION',
-  description: 'Answers to common questions about ordering, nationwide logistics, pay-on-arrival courier waybills, Aba showroom pickup, and sizing.',
+  description: 'Answers to common questions about ordering, nationwide logistics, pay-on-arrival courier waybills, and Aba showroom pickup.',
 };
 
 export default function FAQPage() {
@@ -76,6 +76,7 @@ export default function FAQPage() {
         },
       ],
     },
+    /* Sizing FAQ deactivated per no-size standard
     {
       title: 'Sizing & Garment Fit',
       icon: Ruler,
@@ -94,13 +95,14 @@ export default function FAQPage() {
         },
       ],
     },
+    */
     {
       title: 'Quality Assurance & Customer Care',
       icon: RotateCcw,
       questions: [
         {
           q: 'What happens if an item arrives defective or incorrect?',
-          a: 'Every piece is thoroughly inspected by our quality control lead in Aba before dispatch. In the rare event you receive a garment with a manufacturing defect or an incorrect size/colour, notify our customer care team within 48 hours of parcel delivery confirmation. Items must remain unworn, unwashed, and have brand tags intact.',
+          a: 'Every piece is thoroughly inspected by our quality control lead in Aba before dispatch. In the rare event you receive a garment with a manufacturing defect or an incorrect colour/item, notify our customer care team within 48 hours of parcel delivery confirmation. Items must remain unworn, unwashed, and have brand tags intact.',
         },
         {
           q: 'How do I reach support or report an order issue?',
@@ -134,7 +136,7 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="text-stone-600 text-sm md:text-base leading-relaxed max-w-2xl">
-            Everything you need to know about purchasing from ARUBEKEE COLLECTION, dispatching orders from Aba, pay-on-arrival courier waybills, and sizing.
+            Everything you need to know about purchasing from ARUBEKEE COLLECTION, dispatching orders from Aba, and pay-on-arrival courier waybills.
           </p>
         </div>
 
@@ -175,10 +177,15 @@ export default function FAQPage() {
         <div className="mt-12 bg-sand-100 p-8 rounded-lg border border-sand-300 text-center">
           <h3 className="font-serif text-xl text-stone-900 mb-2">Still Have a Question?</h3>
           <p className="text-xs text-stone-600 mb-6 max-w-md mx-auto">
-            Our Aba boutique team is available Monday to Saturday to assist you with styling advice, sizing recommendations, or logistics and waybill inquiries.
+            Our boutique team is available Monday to Saturday to assist you with styling advice, colour availability, or logistics and waybill inquiries.
           </p>
           <a
-            href="https://wa.me/2349164161091?text=Hello%20ARUBEKEE%20COLLECTION%2C%20I%20have%20an%20inquiry%20about%20your%20products%20and%20delivery."
+            href={buildConciergeWhatsAppUrl({
+              header: 'CUSTOMER CARE ENQUIRY',
+              greeting: 'Hello ARUBEKEE COLLECTION, I have an inquiry regarding your products and delivery.',
+              detailsHeader: 'ENQUIRY:',
+              details: ['Topic: Products / Delivery / Order Support'],
+            })}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-700 text-white text-xs font-semibold tracking-wider uppercase rounded hover:bg-emerald-800 transition-colors shadow-sm"
