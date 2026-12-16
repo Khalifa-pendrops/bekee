@@ -171,6 +171,7 @@ export default function AdminOrderDetailPage() {
       if (data.success) {
         setOrder(data.order);
         setShowDispatchBanner(true);
+        window.dispatchEvent(new Event('arubekee:orders-updated'));
       }
     } catch (e) {
       console.error(e);
@@ -194,6 +195,7 @@ export default function AdminOrderDetailPage() {
       const data = await res.json();
       if (data.success) {
         setOrder(data.order);
+        window.dispatchEvent(new Event('arubekee:orders-updated'));
       }
     } catch (e) {
       console.error(e);

@@ -14,7 +14,7 @@ import {
   Volume2
 } from 'lucide-react';
 import { Order } from '@/types';
-import { formatKoboToNaira } from '@/lib/utils';
+import { formatKoboToNaira, isConfirmedOrder } from '@/lib/utils';
 import { generateOrderWhatsAppUrl } from '@/lib/whatsapp';
 
 /**
@@ -95,9 +95,18 @@ interface NotificationState {
   totalNewCount: number;
 }
 
+export interface OrderSyncStats {
+  totalCount: number;
+  unfulfilledCount: number;
+}
+
+interface AdminOrderNotificationProps {
+  onOrdersSync?: (stats: OrderSyncStats) => void;
+}
+
 const DISPLAY_DURATION_MS = 4800; // ~4.8 seconds
 
-export function AdminOrderNotification() {
+export function AdminOrderNotification({ onOrdersSync }: AdminOrderNotificationProps = {}) {
   const pathname = usePathname();
   const [notification, setNotification] = useState<NotificationState | null>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -108,6 +117,11 @@ export function AdminOrderNotification() {
   const knownOrderIdsRef = useRef<Set<string>>(new Set());
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const onOrdersSyncRef = useRef(onOrdersSync);
+
+  useEffect(() => {
+    onOrdersSyncRef.current = onOrdersSync;
+  }, [onOrdersSync]);
 
   // Clear running timers
   const clearTimers = useCallback(() => {
@@ -194,9 +208,22 @@ export function AdminOrderNotification() {
         const orders: Order[] = await res.json();
         if (!Array.isArray(orders) || !isMounted) return;
 
-        // First load: Record all existing orders without playing chime
+        // Ignore unpaid/abandoned Paystack checkout sessions until payment settles
+        const confirmedOrders = orders.filter(isConfirmedOrder);
+
+        // Publish live order & unfulfilled counts to Admin navigation tabs
+        const unfulfilledCount = confirmedOrders.filter(
+          (o) => o.fulfillmentStatus === 'unfulfilled'
+        ).length;
+
+        onOrdersSyncRef.current?.({
+          totalCount: confirmedOrders.length,
+          unfulfilledCount,
+        });
+
+        // First load: Record all existing confirmed orders without playing chime
         if (!isInitializedRef.current) {
-          orders.forEach((o) => {
+          confirmedOrders.forEach((o) => {
             if (o.id) knownOrderIdsRef.current.add(o.id);
             if (o.orderNumber) knownOrderIdsRef.current.add(o.orderNumber);
           });
@@ -204,8 +231,8 @@ export function AdminOrderNotification() {
           return;
         }
 
-        // Subsequent polls: check for incoming orders
-        const newlyArrived = orders.filter(
+        // Subsequent polls: check for newly settled/incoming confirmed orders
+        const newlyArrived = confirmedOrders.filter(
           (o) => !knownOrderIdsRef.current.has(o.id) && !knownOrderIdsRef.current.has(o.orderNumber)
         );
 
@@ -243,14 +270,22 @@ export function AdminOrderNotification() {
         if (order.orderNumber) knownOrderIdsRef.current.add(order.orderNumber);
         triggerNotification(order, 1);
       }
+      checkForNewOrders();
     };
     window.addEventListener('arubekee:new-order', handleCustomOrderEvent);
+
+    // Immediately re-sync counts when orders are dispatched, delivered, or modified
+    const handleOrdersUpdated = () => {
+      checkForNewOrders();
+    };
+    window.addEventListener('arubekee:orders-updated', handleOrdersUpdated);
 
     return () => {
       isMounted = false;
       clearInterval(interval);
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('arubekee:new-order', handleCustomOrderEvent);
+      window.removeEventListener('arubekee:orders-updated', handleOrdersUpdated);
       clearTimers();
     };
   }, [pathname, triggerNotification, clearTimers]);

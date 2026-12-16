@@ -17,7 +17,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { db } from '@/lib/db';
-import { formatKoboToNaira } from '@/lib/utils';
+import { formatKoboToNaira, isConfirmedOrder } from '@/lib/utils';
 import { Order, Product } from '@/types';
 import { generateOrderWhatsAppUrl, generateDeliveryQuoteWhatsAppUrl } from '@/lib/whatsapp';
 
@@ -68,6 +68,9 @@ export default async function AdminHomePage() {
   const todayStr = new Date().toISOString().split('T')[0];
   const todayPaidOrders = paidOrders.filter((o) => o.paidAt && o.paidAt.startsWith(todayStr));
   const todayRevenueKobo = todayPaidOrders.reduce((sum, o) => sum + o.totalKobo, 0);
+
+  // Exclude unpaid/abandoned Paystack attempts from Recent Orders feed
+  const confirmedOrders = allOrders.filter(isConfirmedOrder);
 
   return (
     <div className="space-y-6 md:space-y-8">
@@ -244,13 +247,13 @@ export default async function AdminHomePage() {
               </Link>
             </div>
 
-            {allOrders.length === 0 ? (
+            {confirmedOrders.length === 0 ? (
               <div className="p-8 text-center text-stone-500 text-xs">
-                No orders recorded yet. Walk-in sales or online checkouts will appear here.
+                No orders recorded yet. Walk-in sales or completed online checkouts will appear here.
               </div>
             ) : (
               <div className="divide-y divide-stone-100">
-                {allOrders.slice(0, 5).map((order) => {
+                {confirmedOrders.slice(0, 5).map((order) => {
                   const waUrl = generateOrderWhatsAppUrl(order);
 
                   return (

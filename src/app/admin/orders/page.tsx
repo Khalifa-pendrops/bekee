@@ -13,7 +13,7 @@ import {
   X
 } from 'lucide-react';
 import { db } from '@/lib/db';
-import { formatKoboToNaira } from '@/lib/utils';
+import { formatKoboToNaira, isConfirmedOrder } from '@/lib/utils';
 import { Order } from '@/types';
 import { AdminPagination } from '@/components/admin/AdminPagination';
 import { generateOrderWhatsAppUrl } from '@/lib/whatsapp';
@@ -43,15 +43,18 @@ export default async function AdminOrdersPage({
     search: search,
   });
 
+  // Hide unpaid/abandoned Paystack checkout sessions unless explicitly filtered by payment status
+  const visibleOrders = payment ? allOrders : allOrders.filter(isConfirmedOrder);
+
   // Pagination parameters
   const pageSize = 10;
-  const totalItems = allOrders.length;
+  const totalItems = visibleOrders.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
   const requestedPage = parseInt(searchParams.page || '1', 10);
   const currentPage = Math.max(1, Math.min(requestedPage, totalPages));
 
   const startIndex = (currentPage - 1) * pageSize;
-  const paginatedOrders = allOrders.slice(startIndex, startIndex + pageSize);
+  const paginatedOrders = visibleOrders.slice(startIndex, startIndex + pageSize);
 
   // Helper to build URL with persistent filters
   const makeFilterUrl = (newParams: Record<string, string | undefined>) => {

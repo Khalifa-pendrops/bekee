@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -24,7 +24,8 @@ import {
   LogOut,
   Search
 } from 'lucide-react';
-import { AdminOrderNotification } from '@/components/admin/AdminOrderNotification';
+import { AdminOrderNotification, OrderSyncStats } from '@/components/admin/AdminOrderNotification';
+import { AnimatedOrderCount } from '@/components/admin/AnimatedOrderCount';
 
 interface NavItem {
   name: string;
@@ -36,7 +37,7 @@ interface NavItem {
 
 const ADMIN_MAIN_LINKS: NavItem[] = [
   { name: 'Dashboard', href: '/admin', icon: Home },
-  { name: 'Orders', href: '/admin/orders', icon: Package, badge: 'Live' },
+  { name: 'Orders', href: '/admin/orders', icon: Package },
   { name: 'Products', href: '/admin/products', icon: ShoppingBag },
   { name: 'Stock & Inventory', href: '/admin/stock', icon: Layers },
 ];
@@ -54,6 +55,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [orderStats, setOrderStats] = useState<{
+    totalCount: number;
+    unfulfilledCount: number;
+    loaded: boolean;
+  }>({ totalCount: 0, unfulfilledCount: 0, loaded: false });
+
+  const handleOrdersSync = useCallback((stats: OrderSyncStats) => {
+    setOrderStats({
+      totalCount: stats.totalCount,
+      unfulfilledCount: stats.unfulfilledCount,
+      loaded: true,
+    });
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -225,12 +239,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {filteredMain.map((link) => {
                 const Icon = link.icon;
                 const isActive = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(link.href));
+                const isOrdersLink = link.href === '/admin/orders';
                 return (
                   <Link
                     key={link.name}
                     href={link.href}
                     title={isCollapsed ? link.name : undefined}
-                    className={`flex items-center gap-3 px-3 py-2 rounded-2xl text-xs font-medium transition-all group ${
+                    className={`relative flex items-center gap-3 px-3 py-2 rounded-2xl text-xs font-medium transition-all group ${
                       isActive
                         ? 'bg-white/25 text-white font-semibold border border-white/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4)] backdrop-blur-xl'
                         : 'text-stone-200 hover:text-white hover:bg-white/10 hover:border-white/15 border border-transparent'
@@ -242,7 +257,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     {!isCollapsed && (
                       <span className="truncate flex-1 drop-shadow-sm">{link.name}</span>
                     )}
-                    {!isCollapsed && link.badge && (
+                    {!isCollapsed && isOrdersLink && (
+                      <AnimatedOrderCount
+                        totalCount={orderStats.totalCount}
+                        unfulfilledCount={orderStats.unfulfilledCount}
+                        loaded={orderStats.loaded}
+                      />
+                    )}
+                    {isCollapsed && isOrdersLink && (
+                      <AnimatedOrderCount
+                        compact
+                        totalCount={orderStats.totalCount}
+                        unfulfilledCount={orderStats.unfulfilledCount}
+                        loaded={orderStats.loaded}
+                        className="absolute top-0.5 right-2"
+                      />
+                    )}
+                    {!isCollapsed && !isOrdersLink && link.badge && (
                       <span className="text-[10px] bg-emerald-400/25 text-emerald-200 px-2 py-0.5 rounded-full border border-emerald-400/40 font-mono font-semibold">
                         {link.badge}
                       </span>
@@ -446,6 +477,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {[...ADMIN_MAIN_LINKS, ...ADMIN_COMMERCE_LINKS].map((link) => {
                 const Icon = link.icon;
                 const isActive = pathname === link.href;
+                const isOrdersLink = link.href === '/admin/orders';
                 return (
                   <Link
                     key={link.name}
@@ -458,7 +490,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0 text-amber-300" />
-                    <span className="truncate">{link.name}</span>
+                    <span className="truncate flex-1">{link.name}</span>
+                    {isOrdersLink && (
+                      <AnimatedOrderCount
+                        totalCount={orderStats.totalCount}
+                        unfulfilledCount={orderStats.unfulfilledCount}
+                        loaded={orderStats.loaded}
+                      />
+                    )}
                   </Link>
                 );
               })}
@@ -532,7 +571,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             pathname.startsWith('/admin/orders') ? 'text-amber-300 font-semibold' : 'text-stone-400'
           }`}
         >
-          <Package className="w-5 h-5 mb-0.5" />
+          <div className="relative">
+            <Package className="w-5 h-5 mb-0.5" />
+            <AnimatedOrderCount
+              compact
+              totalCount={orderStats.totalCount}
+              unfulfilledCount={orderStats.unfulfilledCount}
+              loaded={orderStats.loaded}
+              className="absolute -top-1.5 -right-2.5"
+            />
+          </div>
           <span>Orders</span>
         </Link>
 
@@ -564,7 +612,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </nav>
 
       {/* Real-time Order Audio Chime, Mobile Haptics & Sweet Luxury Toast Banner */}
-      <AdminOrderNotification />
+      <AdminOrderNotification onOrdersSync={handleOrdersSync} />
 
     </div>
   );

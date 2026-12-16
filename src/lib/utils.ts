@@ -204,3 +204,17 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+/**
+ * Returns true only for settled/confirmed orders (excludes unpaid pending,
+ * failed, or expired Paystack checkout attempts before payment completes).
+ */
+export function isConfirmedOrder(order: { paymentStatus?: string }): boolean {
+  const status = order.paymentStatus;
+  return (
+    status !== undefined &&
+    status !== 'pending' &&
+    status !== 'failed' &&
+    status !== 'expired'
+  );
+}
+
