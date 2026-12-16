@@ -1742,18 +1742,107 @@ export const db = {
   async submitDeliveryQuoteRequest(
     quote: Omit<DeliveryQuoteRequest, 'id' | 'status' | 'createdAt'>
   ): Promise<DeliveryQuoteRequest> {
-    const created: DeliveryQuoteRequest = {
+    const fallbackCreated: DeliveryQuoteRequest = {
       ...quote,
       id: `quote_${Date.now()}`,
       status: 'pending_quote',
       createdAt: new Date().toISOString(),
     };
 
-    inMemoryQuotes.unshift(created);
-    return created;
+    const client = getSupabaseAdmin() || supabaseAdmin;
+    if (client) {
+      try {
+        const { data, error } = await client
+          .from('delivery_quote_requests')
+          .insert({
+            customer_name: quote.customerName,
+            phone: quote.phone,
+            email: quote.email,
+            state: quote.state,
+            city: quote.city,
+            street_address: quote.streetAddress,
+            landmark: quote.landmark || null,
+            items: quote.items || [],
+            subtotal_kobo: quote.subtotalKobo,
+            status: 'pending_quote',
+            owner_notes: quote.ownerNotes || null,
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          const mapped: DeliveryQuoteRequest = {
+            id: data.id,
+            customerName: data.customer_name,
+            phone: data.phone,
+            email: data.email,
+            state: data.state,
+            city: data.city,
+            streetAddress: data.street_address,
+            landmark: data.landmark || undefined,
+            items: Array.isArray(data.items) ? data.items : [],
+            subtotalKobo: Number(data.subtotal_kobo || 0),
+            quotedDeliveryFeeKobo: data.quoted_delivery_fee_kobo
+              ? Number(data.quoted_delivery_fee_kobo)
+              : undefined,
+            status: data.status || 'pending_quote',
+            ownerNotes: data.owner_notes || undefined,
+            createdAt: data.created_at || new Date().toISOString(),
+            checkoutLinkSentAt: data.checkout_link_sent_at || undefined,
+          };
+          inMemoryQuotes.unshift(mapped);
+          return mapped;
+        }
+        if (error) {
+          console.error('[db.submitDeliveryQuoteRequest] Supabase insert error:', error.message);
+        }
+      } catch (err: any) {
+        console.error('[db.submitDeliveryQuoteRequest] Exception:', err?.message || err);
+      }
+    }
+
+    inMemoryQuotes.unshift(fallbackCreated);
+    return fallbackCreated;
   },
 
   async getDeliveryQuoteRequests(): Promise<DeliveryQuoteRequest[]> {
+    const client = getSupabaseAdmin() || supabaseAdmin;
+    if (client) {
+      try {
+        const { data, error } = await client
+          .from('delivery_quote_requests')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          return data.map((row: any) => ({
+            id: row.id,
+            customerName: row.customer_name,
+            phone: row.phone,
+            email: row.email,
+            state: row.state,
+            city: row.city,
+            streetAddress: row.street_address,
+            landmark: row.landmark || undefined,
+            items: Array.isArray(row.items) ? row.items : [],
+            subtotalKobo: Number(row.subtotal_kobo || 0),
+            quotedDeliveryFeeKobo: row.quoted_delivery_fee_kobo
+              ? Number(row.quoted_delivery_fee_kobo)
+              : undefined,
+            status: row.status || 'pending_quote',
+            ownerNotes: row.owner_notes || undefined,
+            createdAt: row.created_at || new Date().toISOString(),
+            checkoutLinkSentAt: row.checkout_link_sent_at || undefined,
+          }));
+        }
+        if (error) {
+          console.error('[db.getDeliveryQuoteRequests] Supabase fetch error:', error.message);
+        }
+      } catch (err: any) {
+        console.error('[db.getDeliveryQuoteRequests] Exception:', err?.message || err);
+      }
+    }
+
     return inMemoryQuotes;
   },
 

@@ -14,11 +14,16 @@ function escapeHtml(value: string | number | undefined | null): string {
 }
 
 function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL;
-  if (raw && !raw.includes('localhost') && !raw.includes('127.0.0.1')) {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (raw) {
     return raw.replace(/\/$/, '');
   }
-  return 'https://arubekee.com';
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`.replace(/\/$/, '');
+  }
+  return process.env.NODE_ENV === 'production'
+    ? 'https://arubekee.com'
+    : 'http://localhost:3000';
 }
 
 function getEmailConfig() {
@@ -104,15 +109,15 @@ function wrapEmailLayout(params: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF6F0;padding:32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#FFFFFF;border:1px solid #EADDCF;border-radius:12px;overflow:hidden;">
-          <!-- Luxury Header -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#FFFFFF;border:1px solid #EADDCF;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(24,21,20,0.06);">
+          <!-- Luxury Boutique Header -->
           <tr>
-            <td style="background-color:#181514;padding:28px 32px;text-align:center;border-bottom:3px solid #C59B46;">
-              <div style="font-family:Georgia,'Times New Roman',serif;font-size:22px;letter-spacing:0.24em;color:#FAF6F0;text-transform:uppercase;">
+            <td style="background-color:#181514;padding:30px 32px;text-align:center;border-bottom:3px solid #C59B46;">
+              <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;letter-spacing:0.26em;color:#FAF6F0;text-transform:uppercase;">
                 ARUBEKEE
               </div>
-              <div style="font-size:10px;letter-spacing:0.32em;color:#C59B46;text-transform:uppercase;margin-top:4px;font-weight:600;">
-                Collection • Atelier &amp; Showroom
+              <div style="font-size:10px;letter-spacing:0.32em;color:#C59B46;text-transform:uppercase;margin-top:6px;font-weight:600;">
+                Collection &bull; Luxury Women&rsquo;s Boutique
               </div>
             </td>
           </tr>
@@ -132,9 +137,9 @@ function wrapEmailLayout(params: {
 
           <!-- Footer -->
           <tr>
-            <td style="background-color:#FAF8F5;padding:22px 32px;border-top:1px solid #EADDCF;text-align:center;font-size:11px;line-height:1.6;color:#635B57;">
-              <strong style="color:#181514;">ARUBEKEE COLLECTION</strong><br />
-              Ehi Road Fashion District, Aba, Abia State • Nationwide Express Delivery<br />
+            <td style="background-color:#FAF8F5;padding:22px 32px;border-top:1px solid #EADDCF;text-align:center;font-size:11px;line-height:1.65;color:#635B57;">
+              <strong style="color:#181514;letter-spacing:0.08em;">ARUBEKEE COLLECTION</strong><br />
+              Curated Contemporary Fashion Boutique &bull; Nationwide Express Delivery<br />
               <a href="${escapeHtml(siteUrl)}" style="color:#6B1724;text-decoration:underline;">${escapeHtml(siteUrl.replace(/^https?:\/\//, ''))}</a>
               &nbsp;•&nbsp;
               <a href="https://wa.me/2349164161091" style="color:#1A5C38;text-decoration:underline;">WhatsApp Concierge</a>
@@ -150,7 +155,7 @@ function wrapEmailLayout(params: {
 
 function buildItemsTableHtml(order: Order): string {
   if (!order.items || order.items.length === 0) {
-    return `<p style="font-size:13px;color:#635B57;margin:12px 0;">Order items recorded in boutique snapshot.</p>`;
+    return `<p style="font-size:13px;color:#635B57;margin:12px 0;">Order pieces recorded in your boutique order summary.</p>`;
   }
 
   const rows = order.items
@@ -182,7 +187,7 @@ function buildItemsTableHtml(order: Order): string {
 
 function formatDestination(order: Order): string {
   if (order.deliveryType === 'aba_pickup') {
-    return 'Aba Boutique Showroom Pickup (Ehi Road Fashion District, Aba, Abia State)';
+    return 'In-Store Boutique Pickup (Collect at the Boutique)';
   }
   const addr = order.shippingAddress;
   const parts = [
@@ -205,12 +210,17 @@ export async function sendOrderConfirmationEmails(order: Order): Promise<void> {
   const tasks: Promise<unknown>[] = [];
 
   if (isDeliverableEmail(order.customerEmail)) {
+    const postConfirmNote =
+      order.deliveryType === 'aba_pickup'
+        ? 'Our boutique team will notify you by email and WhatsApp as soon as your pieces are wrapped and ready for in-store collection.'
+        : 'Once consigned with our courier partner, we will email your waybill tracking number automatically.';
+
     const customerHtml = wrapEmailLayout({
       eyebrow: 'Payment Verified & Confirmed',
       heading: `Thank you for your order, ${order.customerName}`,
       bodyHtml: `
         <p style="font-size:14px;line-height:1.65;color:#2A2523;margin:0 0 18px 0;">
-          Your payment has settled securely via Paystack. Your pieces are now moving to garment inspection and packaging in our Aba showroom.
+          Your payment has settled securely via Paystack. Our boutique team is now carefully inspecting, pressing, and wrapping your selected pieces for you.
         </p>
 
         <div style="background-color:#FAF8F5;border:1px solid #EADDCF;border-radius:8px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.7;">
@@ -220,7 +230,7 @@ export async function sendOrderConfirmationEmails(order: Order): Promise<void> {
         </div>
 
         <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#635B57;">
-          Items in This Order
+          Pieces in Your Order
         </div>
         ${itemsHtml}
 
@@ -230,7 +240,7 @@ export async function sendOrderConfirmationEmails(order: Order): Promise<void> {
           </a>
         </div>
         <p style="font-size:12px;color:#635B57;text-align:center;margin:0;">
-          Once consigned with our courier partner, we will email your waybill tracking number automatically.
+          ${escapeHtml(postConfirmNote)}
         </p>
       `,
     });
@@ -250,7 +260,7 @@ export async function sendOrderConfirmationEmails(order: Order): Promise<void> {
       heading: `Order ${order.orderNumber} — ${formatKoboToNaira(order.totalKobo)}`,
       bodyHtml: `
         <p style="font-size:14px;line-height:1.6;color:#2A2523;margin:0 0 16px 0;">
-          A new order has been paid in full via Paystack and is ready for garment inspection and dispatch.
+          A new boutique order has been paid in full via Paystack and is ready for garment inspection, wrapping, and dispatch.
         </p>
         <div style="background-color:#FAF8F5;border:1px solid #EADDCF;border-radius:8px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.7;">
           <div><strong>Customer:</strong> ${escapeHtml(order.customerName)}</div>
@@ -338,7 +348,7 @@ export async function sendOrderStatusUpdateEmail(
       heading: `Your parcel is on the way, ${order.customerName}`,
       bodyHtml: `
         <p style="font-size:14px;line-height:1.65;color:#2A2523;margin:0 0 18px 0;">
-          Your ARUBEKEE COLLECTION pieces have passed final inspection and have been dispatched from our Aba showroom.
+          Your ARUBEKEE COLLECTION pieces have passed our boutique quality check and have been dispatched to you.
         </p>
         <div style="background-color:#FAF8F5;border:1px solid #EADDCF;border-radius:8px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.75;">
           <div><strong>Order Reference:</strong> ${escapeHtml(order.orderNumber)}</div>
@@ -370,7 +380,7 @@ export async function sendOrderStatusUpdateEmail(
       heading: `Thank you for wearing ARUBEKEE, ${order.customerName}`,
       bodyHtml: `
         <p style="font-size:14px;line-height:1.65;color:#2A2523;margin:0 0 18px 0;">
-          Order <strong>${escapeHtml(order.orderNumber)}</strong> has been marked as delivered. We hope your pieces bring effortless poise to every occasion.
+          Order <strong>${escapeHtml(order.orderNumber)}</strong> has been marked as delivered. Thank you for shopping with our boutique &mdash; we hope your pieces bring effortless poise to every occasion.
         </p>
         <div style="text-align:center;margin:24px 0 8px 0;">
           <a href="${escapeHtml(trackUrl)}" style="display:inline-block;background-color:#181514;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:12px 24px;border-radius:6px;">
@@ -445,7 +455,7 @@ export async function sendDeliveryQuoteEmails(quote: DeliveryQuoteRequest): Prom
         <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#635B57;margin-bottom:8px;">Requested Pieces</div>
         <ul style="padding-left:18px;font-size:13px;color:#181514;margin:0 0 22px 0;">${itemsListHtml}</ul>
         <div style="text-align:center;">
-          <a href="${escapeHtml(siteUrl)}/admin" style="display:inline-block;background-color:#181514;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:13px 26px;border-radius:6px;">
+          <a href="${escapeHtml(siteUrl)}/admin#delivery-quotes" style="display:inline-block;background-color:#181514;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:13px 26px;border-radius:6px;">
             Review Quote in Admin
           </a>
         </div>
@@ -468,7 +478,7 @@ export async function sendDeliveryQuoteEmails(quote: DeliveryQuoteRequest): Prom
       heading: `We're checking courier rates for ${quote.city}, ${quote.state}`,
       bodyHtml: `
         <p style="font-size:14px;line-height:1.65;color:#2A2523;margin:0 0 18px 0;">
-          Hello ${escapeHtml(quote.customerName)}, our Aba logistics desk has received your delivery quote request and will contact you within 2 to 4 business hours via WhatsApp or email with exact shipping pricing.
+          Hello ${escapeHtml(quote.customerName)}, our boutique concierge has received your delivery quote request and will contact you within 2 to 4 business hours via WhatsApp or email with exact courier pricing.
         </p>
         <div style="background-color:#FAF8F5;border:1px solid #EADDCF;border-radius:8px;padding:16px;margin-bottom:18px;font-size:13px;line-height:1.7;">
           <div><strong>Quote Reference:</strong> ${escapeHtml(quote.id)}</div>
@@ -531,7 +541,7 @@ export async function sendContactEnquiryEmails(params: {
       heading: `Thank you for reaching out, ${params.fullName}`,
       bodyHtml: `
         <p style="font-size:14px;line-height:1.65;color:#2A2523;margin:0 0 16px 0;">
-          We have received your message and our concierge team will respond via email or WhatsApp (+234 916 416 1091) shortly.
+          Thank you for writing to our boutique. We have received your message and a stylist from our concierge team will respond via email or WhatsApp (+234 916 416 1091) shortly.
         </p>
         <div style="background-color:#FAF8F5;border:1px solid #EADDCF;border-radius:8px;padding:14px;font-size:13px;color:#635B57;white-space:pre-line;">${escapeHtml(params.message)}</div>
       `,

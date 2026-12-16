@@ -323,7 +323,7 @@ export default async function AdminHomePage() {
 
           {/* Delivery Quote Requests Table */}
           {quoteRequests.length > 0 && (
-            <div className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+            <div id="delivery-quotes" className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden scroll-mt-24">
               <div className="p-4 md:p-5 border-b border-stone-200 flex items-center justify-between">
                 <div>
                   <h3 className="font-serif text-base text-stone-900 font-bold flex items-center gap-1.5">
@@ -335,19 +335,22 @@ export default async function AdminHomePage() {
               </div>
 
               <div className="divide-y divide-stone-100">
-                {quoteRequests.slice(0, 3).map((q) => (
-                  <div key={q.id} className="p-4 flex items-center justify-between text-xs">
-                    <div>
+                {quoteRequests.slice(0, 10).map((q) => (
+                  <div key={q.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div className="space-y-0.5">
                       <div className="font-semibold text-stone-900">{q.customerName} ({q.phone})</div>
-                      <div className="text-stone-500">Destination: {q.city}, {q.state} • Landmark: {q.landmark || 'None'}</div>
-                      <div className="text-stone-700 font-medium mt-0.5">Subtotal: {formatKoboToNaira(q.subtotalKobo)}</div>
+                      <div className="text-stone-500">{q.streetAddress ? `${q.streetAddress}, ` : ''}{q.city}, {q.state} • Landmark: {q.landmark || 'None'}</div>
+                      <div className="text-stone-700 font-medium">
+                        Subtotal: {formatKoboToNaira(q.subtotalKobo)}
+                        {q.items && q.items.length > 0 ? ` • ${q.items.map((it) => `${it.productName} x${it.quantity}`).join(', ')}` : ''}
+                      </div>
                     </div>
 
                     <a
                       href={generateDeliveryQuoteWhatsAppUrl(q)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold flex items-center gap-1"
+                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold flex items-center justify-center gap-1 shrink-0"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>Send Quote</span>

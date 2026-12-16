@@ -1,5 +1,68 @@
 [
   {
+    "id": "ord_1797422760634_9bvs",
+    "orderNumber": "ARUBEKEE-2612-5735",
+    "orderSource": "storefront",
+    "customerName": "Chinaecherem Joyce",
+    "customerEmail": "chinaecheremjoyce@gmail.com",
+    "customerPhone": "+2348139308197",
+    "deliveryType": "aba_pickup",
+    "shippingAddress": {
+      "fullName": "Chinaecherem Joyce",
+      "email": "chinaecheremjoyce@gmail.com",
+      "phone": "+2348139308197",
+      "state": "Abia",
+      "city": "Aba",
+      "streetAddress": "Aba Boutique Showroom Pickup",
+      "landmark": "",
+      "deliveryInstructions": ""
+    },
+    "items": [
+      {
+        "id": "item_1797422760634_ulg8",
+        "productId": "prod_chioma_strappy_metallic_stiletto_sandal",
+        "sku": "ARU-SHO-CHIO-GLD-37",
+        "productName": "The Chioma Strappy Metallic Stiletto Sandal",
+        "colorName": "Champagne Gold",
+        "size": "EU 37",
+        "unitPriceKobo": 4200000,
+        "quantity": 1,
+        "totalKobo": 4200000,
+        "imageUrl": "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=900&q=80"
+      }
+    ],
+    "subtotalKobo": 4200000,
+    "deliveryFeeKobo": 0,
+    "discountKobo": 0,
+    "totalKobo": 4200000,
+    "paymentStatus": "paid",
+    "paymentMethod": "paystack",
+    "paymentReference": "ARUBEKEE_PAY_ARUBEKEE-2612-5735_1797422760634",
+    "fulfillmentStatus": "unfulfilled",
+    "internalNotes": "Delivery Zone: Aba Boutique Showroom Pickup. Reservation expires: 2026-12-16T12:21:00.634Z",
+    "timeline": [
+      {
+        "id": "tl_1797422760634_init",
+        "orderId": "ord_1797422760634_9bvs",
+        "title": "Checkout Initiated",
+        "description": "Order initiated for ₦42,000. 15-minute stock lock placed.",
+        "actor": "Customer",
+        "createdAt": "2026-12-16T12:06:00.634Z"
+      },
+      {
+        "id": "tl_1797422812145",
+        "orderId": "ord_1797422760634_9bvs",
+        "title": "Payment Confirmed",
+        "description": "Payment of ₦42,000 confirmed via Paystack (6866354729). Ready for fulfillment.",
+        "actor": "Paystack Gateway",
+        "createdAt": "2026-12-16T12:06:52.145Z"
+      }
+    ],
+    "createdAt": "2026-12-16T12:06:00.634Z",
+    "updatedAt": "2026-12-16T12:06:00.634Z",
+    "paidAt": "2026-12-16T12:06:52.145Z"
+  },
+  {
     "id": "ord_1797419557603_sgs4",
     "orderNumber": "ARUBEKEE-2612-1077",
     "orderSource": "storefront",
