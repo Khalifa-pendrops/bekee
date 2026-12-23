@@ -1,5 +1,5 @@
 import { Order, DeliveryQuoteRequest } from '@/types';
-import { formatKoboToNaira } from './utils';
+import { formatKoboToNaira, getSiteUrl } from './utils';
 
 export function getCleanPhone(phone?: string): string {
   if (!phone) return '';
@@ -15,9 +15,7 @@ export function generateOrderWhatsAppMessage(order: Order, options?: { origin?: 
   // Always resolve to live public URL so customers never receive http://localhost:3000
   let origin = options?.origin || '';
   if (!origin || origin.includes('localhost') || origin.includes('127.0.0.1')) {
-    origin = process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes('localhost')
-      ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-      : 'https://arubekeecollection.vercel.app';
+    origin = getSiteUrl();
   }
 
   const cleanPhone = getCleanPhone(order.customerPhone);

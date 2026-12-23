@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { NextRequest } from 'next/server';
 import { db } from '@/lib/db';
-import { formatKoboToNaira } from '@/lib/utils';
+import { formatKoboToNaira, getSiteUrl } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -28,9 +28,7 @@ export async function GET(req: NextRequest) {
     const priceFormatted = formatKoboToNaira(rawLowestKobo);
 
     const primaryImage = product?.images.find((img) => img.isPrimary) || product?.images[0];
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes('localhost')
-      ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-      : 'https://arubekeecollection.vercel.app';
+    const siteUrl = getSiteUrl();
 
     let imageUrl = primaryImage?.url || searchParams.get('img') || '';
     if (imageUrl && !imageUrl.startsWith('http')) {

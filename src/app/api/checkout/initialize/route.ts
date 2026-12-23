@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { PaystackService } from '@/lib/paystack';
-import { normalizeNigerianPhone } from '@/lib/utils';
+import { normalizeNigerianPhone, getRequestOrigin } from '@/lib/utils';
 import { Order, ImmutableOrderItem } from '@/types';
 
 const checkoutSchema = z.object({
@@ -218,7 +218,7 @@ export async function POST(req: NextRequest) {
     await db.saveOrder(newOrder);
 
     // 9. Initialize Paystack Transaction
-    const origin = req.nextUrl.origin || 'http://localhost:3000';
+    const origin = getRequestOrigin(req);
     const callbackUrl = `${origin}/checkout/callback`;
 
     const paystackRes = await PaystackService.initializeTransaction({

@@ -1,5 +1,5 @@
 import { Order, DeliveryQuoteRequest } from '@/types';
-import { formatKoboToNaira } from './utils';
+import { formatKoboToNaira, getSiteUrl } from './utils';
 
 const RESEND_API_ENDPOINT = 'https://api.resend.com/emails';
 
@@ -11,19 +11,6 @@ function escapeHtml(value: string | number | undefined | null): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (raw) {
-    return raw.replace(/\/$/, '');
-  }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}`.replace(/\/$/, '');
-  }
-  return process.env.NODE_ENV === 'production'
-    ? 'https://arubekee.com'
-    : 'http://localhost:3000';
 }
 
 function getEmailConfig() {

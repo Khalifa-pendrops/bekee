@@ -45,9 +45,12 @@ export class PaystackService {
 
   /**
    * Determines whether Paystack should run in simulated mock test mode.
-   * Activated when ENABLE_DEV_MOCK_CHECKOUT=true OR when keys are placeholders/dummy values.
+   * Disabled strictly in production so live checkouts never settle without real Paystack payment.
    */
   public static isMockMode(): boolean {
+    if (process.env.NODE_ENV === 'production') {
+      return false;
+    }
     if (process.env.ENABLE_DEV_MOCK_CHECKOUT === 'true') {
       return true;
     }

@@ -218,3 +218,64 @@ export function isConfirmedOrder(order: { paymentStatus?: string }): boolean {
   );
 }
 
+function isLocalhostUrl(url: string): boolean {
+  return url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0');
+}
+
+/**
+ * Resolves the canonical public base URL across local dev, Railway, Vercel, and custom Namecheap domains.
+ */
+export function getSiteUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '');
+
+  if (typeof window !== 'undefined') {
+    const browserOrigin = window.location?.origin?.replace(/\/$/, '');
+    if (browserOrigin && !isLocalhostUrl(browserOrigin)) {
+      return browserOrigin;
+    }
+    if (raw && !isLocalhostUrl(raw)) {
+      return raw;
+    }
+    return browserOrigin || raw || 'http://localhost:3000';
+  }
+
+  if (raw && (!isLocalhostUrl(raw) || process.env.NODE_ENV !== 'production')) {
+    return raw;
+  }
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) {
+    return `https://${process.env.RAILWAY_PUBLIC_DOMAIN.trim().replace(/\/$/, '')}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL.trim().replace(/\/$/, '')}`;
+  }
+  return process.env.NODE_ENV === 'production'
+    ? 'https://arubekee.com'
+    : 'http://localhost:3000';
+}
+
+/**
+ * Resolves the public request origin behind reverse proxies (e.g. Railway) for callbacks like Paystack.
+ */
+export function getRequestOrigin(req: {
+  headers: { get(name: string): string | null };
+  nextUrl?: { origin?: string };
+}): string {
+  const forwardedHost = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const forwardedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  if (forwardedHost && !isLocalhostUrl(forwardedHost)) {
+    return `${forwardedProto || 'https'}://${forwardedHost}`;
+  }
+
+  const host = req.headers.get('host')?.trim();
+  if (host && !isLocalhostUrl(host)) {
+    return `${forwardedProto || 'https'}://${host}`;
+  }
+
+  const nextOrigin = req.nextUrl?.origin?.replace(/\/$/, '');
+  if (nextOrigin && !nextOrigin.includes('0.0.0.0') && (!isLocalhostUrl(nextOrigin) || process.env.NODE_ENV !== 'production')) {
+    return nextOrigin;
+  }
+
+  return getSiteUrl();
+}
+

@@ -6,6 +6,7 @@ import { StorefrontShell } from "@/components/layout/StorefrontShell";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import { getSiteUrl } from "@/lib/utils";
 
 const serifFont = Playfair_Display({
   subsets: ["latin"],
@@ -19,9 +20,7 @@ const sansFont = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes('localhost')
-  ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-  : 'https://arubekeecollection.vercel.app';
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

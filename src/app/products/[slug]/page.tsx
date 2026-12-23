@@ -1,6 +1,7 @@
 import React, { cache } from "react";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { getSiteUrl } from "@/lib/utils";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
 import type { Metadata } from "next";
 
@@ -30,9 +31,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0];
   const lowestPriceKobo = Math.min(...product.variants.map((v) => v.salePriceKobo || v.priceKobo));
   const nairaPrice = (lowestPriceKobo / 100).toLocaleString();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes('localhost')
-    ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-    : 'https://arubekeecollection.vercel.app';
+  const siteUrl = getSiteUrl();
 
   const imageUrl = primaryImage?.url?.startsWith('http')
     ? primaryImage.url
