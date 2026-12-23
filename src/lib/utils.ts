@@ -222,14 +222,25 @@ function isLocalhostUrl(url: string): boolean {
   return url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0');
 }
 
+function normalizeBaseUrl(value?: string): string {
+  if (!value) return '';
+  const cleaned = value.trim().replace(/^["']|["']$/g, '').trim().replace(/\/$/, '');
+  if (!cleaned) return '';
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+  const protocol = isLocalhostUrl(cleaned) ? 'http://' : 'https://';
+  return `${protocol}${cleaned}`;
+}
+
 /**
  * Resolves the canonical public base URL across local dev, Railway, Vercel, and custom Namecheap domains.
  */
 export function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '');
+  const raw = normalizeBaseUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
   if (typeof window !== 'undefined') {
-    const browserOrigin = window.location?.origin?.replace(/\/$/, '');
+    const browserOrigin = normalizeBaseUrl(window.location?.origin);
     if (browserOrigin && !isLocalhostUrl(browserOrigin)) {
       return browserOrigin;
     }
@@ -242,11 +253,13 @@ export function getSiteUrl(): string {
   if (raw && (!isLocalhostUrl(raw) || process.env.NODE_ENV !== 'production')) {
     return raw;
   }
-  if (process.env.RAILWAY_PUBLIC_DOMAIN) {
-    return `https://${process.env.RAILWAY_PUBLIC_DOMAIN.trim().replace(/\/$/, '')}`;
+  const railwayDomain = normalizeBaseUrl(process.env.RAILWAY_PUBLIC_DOMAIN);
+  if (railwayDomain) {
+    return railwayDomain;
   }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL.trim().replace(/\/$/, '')}`;
+  const vercelUrl = normalizeBaseUrl(process.env.VERCEL_URL);
+  if (vercelUrl) {
+    return vercelUrl;
   }
   return process.env.NODE_ENV === 'production'
     ? 'https://arubekee.com'
