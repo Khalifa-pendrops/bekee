@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { verifySessionToken, SESSION_COOKIE_NAME } from '@/lib/auth';
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
   const isLoginPage = pathname === '/admin/login';
@@ -11,7 +11,7 @@ export async function middleware(req: NextRequest) {
   const isAdminPage = pathname.startsWith('/admin');
   const isAdminApi = pathname.startsWith('/api/admin');
 
-  // Skip middleware for public routes
+  // Skip proxy auth check for public routes
   if (!isAdminPage && !isAdminApi) {
     return NextResponse.next();
   }
@@ -70,4 +70,3 @@ export const config = {
     '/api/admin/:path*',
   ],
 };
-

@@ -15,16 +15,17 @@ export async function generateStaticParams() {
 }
 
 interface CategoryPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
-  searchParams?: {
+  }>;
+  searchParams?: Promise<{
     sub?: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: CategoryPageProps) {
-  const category = await db.getCategoryBySlug(params.slug);
+  const { slug } = await params;
+  const category = await db.getCategoryBySlug(slug);
   if (!category) return { title: "Category Not Found" };
 
   return {
@@ -34,12 +35,14 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 }
 
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
-  const category = await db.getCategoryBySlug(params.slug);
+  const { slug } = await params;
+  const category = await db.getCategoryBySlug(slug);
   if (!category) {
     notFound();
   }
 
-  const selectedSub = searchParams?.sub || '';
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const selectedSub = resolvedSearchParams.sub || '';
 
   const allProducts = await db.getProducts({
     categorySlug: category.slug,

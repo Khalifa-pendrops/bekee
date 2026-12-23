@@ -4,10 +4,10 @@ import { sendOrderStatusUpdateEmail } from '@/lib/email';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const orderId = params.id;
+    const { id: orderId } = await context.params;
     const order = (await db.getOrderById(orderId)) || (await db.getOrderByNumber(orderId));
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
@@ -21,10 +21,10 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const orderId = params.id;
+    const { id: orderId } = await context.params;
     const body = await req.json();
 
     const order = await db.getOrderById(orderId);

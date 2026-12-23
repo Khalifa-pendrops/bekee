@@ -22,20 +22,21 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 interface AdminOrdersPageProps {
-  searchParams?: {
+  searchParams?: Promise<{
     fulfillment?: string;
     payment?: string;
     search?: string;
     page?: string;
-  };
+  }>;
 }
 
 export default async function AdminOrdersPage({
-  searchParams = {},
+  searchParams,
 }: AdminOrdersPageProps) {
-  const fulfillment = searchParams.fulfillment;
-  const payment = searchParams.payment;
-  const search = searchParams.search;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const fulfillment = resolvedSearchParams.fulfillment;
+  const payment = resolvedSearchParams.payment;
+  const search = resolvedSearchParams.search;
 
   const allOrders = await db.getOrders({
     fulfillmentStatus: fulfillment,
@@ -50,7 +51,7 @@ export default async function AdminOrdersPage({
   const pageSize = 10;
   const totalItems = visibleOrders.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
-  const requestedPage = parseInt(searchParams.page || '1', 10);
+  const requestedPage = parseInt(resolvedSearchParams.page || '1', 10);
   const currentPage = Math.max(1, Math.min(requestedPage, totalPages));
 
   const startIndex = (currentPage - 1) * pageSize;
@@ -59,7 +60,7 @@ export default async function AdminOrdersPage({
   // Helper to build URL with persistent filters
   const makeFilterUrl = (newParams: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const merged = { ...searchParams, page: '1', ...newParams };
+    const merged = { ...resolvedSearchParams, page: '1', ...newParams };
     Object.entries(merged).forEach(([k, v]) => {
       if (v) p.set(k, v);
     });
@@ -308,7 +309,7 @@ export default async function AdminOrdersPage({
           pageSize={pageSize}
           itemName="orders"
           baseUrl="/admin/orders"
-          searchParams={searchParams}
+          searchParams={resolvedSearchParams}
         />
 
       </div>

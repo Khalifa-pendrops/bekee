@@ -17,20 +17,21 @@ import { AdminPagination } from '@/components/admin/AdminPagination';
 export const dynamic = 'force-dynamic';
 
 interface AdminProductsPageProps {
-  searchParams?: {
+  searchParams?: Promise<{
     page?: string;
     search?: string;
     status?: string;
     category?: string;
-  };
+  }>;
 }
 
-export default async function AdminProductsPage({ searchParams = {} }: AdminProductsPageProps) {
+export default async function AdminProductsPage({ searchParams }: AdminProductsPageProps) {
+  const resolvedSearchParams = searchParams ? await searchParams : {};
   const allProducts = await db.getAllProductsForAdmin();
 
-  const searchQuery = (searchParams.search || '').trim().toLowerCase();
-  const statusFilter = searchParams.status || 'all';
-  const categoryFilter = searchParams.category || 'all';
+  const searchQuery = (resolvedSearchParams.search || '').trim().toLowerCase();
+  const statusFilter = resolvedSearchParams.status || 'all';
+  const categoryFilter = resolvedSearchParams.category || 'all';
 
   // Filter products
   let filtered = allProducts.filter((product) => {
@@ -65,7 +66,7 @@ export default async function AdminProductsPage({ searchParams = {} }: AdminProd
   const pageSize = 8;
   const totalItems = filtered.length;
   const totalPages = Math.ceil(totalItems / pageSize) || 1;
-  const requestedPage = parseInt(searchParams.page || '1', 10);
+  const requestedPage = parseInt(resolvedSearchParams.page || '1', 10);
   const currentPage = Math.max(1, Math.min(requestedPage, totalPages));
 
   const startIndex = (currentPage - 1) * pageSize;
@@ -74,7 +75,7 @@ export default async function AdminProductsPage({ searchParams = {} }: AdminProd
   // Helper to build URL with persistent filters
   const makeFilterUrl = (newParams: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const merged = { ...searchParams, page: '1', ...newParams };
+    const merged = { ...resolvedSearchParams, page: '1', ...newParams };
     Object.entries(merged).forEach(([k, v]) => {
       if (v && v !== 'all') p.set(k, v);
     });
@@ -120,11 +121,11 @@ export default async function AdminProductsPage({ searchParams = {} }: AdminProd
           <input
             type="text"
             name="search"
-            defaultValue={searchParams.search || ''}
+            defaultValue={resolvedSearchParams.search || ''}
             placeholder="Search by product name, SKU, or category..."
             className="w-full pl-10 pr-10 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-oxblood/20 focus:border-oxblood transition-all"
           />
-          {searchParams.search && (
+          {resolvedSearchParams.search && (
             <Link
               href={makeFilterUrl({ search: undefined })}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700"
@@ -312,7 +313,7 @@ export default async function AdminProductsPage({ searchParams = {} }: AdminProd
           pageSize={pageSize}
           itemName="products"
           baseUrl="/admin/products"
-          searchParams={searchParams}
+          searchParams={resolvedSearchParams}
         />
 
       </div>

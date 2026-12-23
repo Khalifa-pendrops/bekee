@@ -15,13 +15,14 @@ export async function generateStaticParams() {
 }
 
 interface CollectionPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: CollectionPageProps) {
-  const collection = await db.getCollectionBySlug(params.slug);
+  const { slug } = await params;
+  const collection = await db.getCollectionBySlug(slug);
   if (!collection) return { title: "Collection Not Found" };
 
   return {
@@ -31,7 +32,8 @@ export async function generateMetadata({ params }: CollectionPageProps) {
 }
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
-  const collection = await db.getCollectionBySlug(params.slug);
+  const { slug } = await params;
+  const collection = await db.getCollectionBySlug(slug);
   if (!collection) {
     notFound();
   }

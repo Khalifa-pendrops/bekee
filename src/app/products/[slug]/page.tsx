@@ -19,13 +19,14 @@ export async function generateStaticParams() {
 }
 
 interface ProductPageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
-  const product = await getCachedProduct(params.slug);
+  const { slug } = await params;
+  const product = await getCachedProduct(slug);
   if (!product) return { title: "Product Not Found" };
 
   const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0];
@@ -75,7 +76,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  const product = await getCachedProduct(params.slug);
+  const { slug } = await params;
+  const product = await getCachedProduct(slug);
   if (!product) {
     notFound();
   }
